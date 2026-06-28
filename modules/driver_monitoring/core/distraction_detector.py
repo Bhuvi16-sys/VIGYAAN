@@ -2,57 +2,22 @@
 VIGYAAN — Distraction Detector (Vaibhav's Domain)
 Head pose estimation + YOLOv8n phone detection.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  TUNING GUIDE — change values in the TUNING ZONE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  YAW_THRESHOLD   — how far left/right before "looking away"
-                    lower = more sensitive  |  raise if false triggers
-  PITCH_THRESHOLD — how far up/down before "looking away"
-                    lower = more sensitive  |  raise if false triggers
-  ALERT_SCORE     — distraction % that triggers red border + alarm
-                    lower = alert sooner   |  raise to reduce alerts
-  EMA_ALPHA       — how fast score reacts (0.05 slow … 0.4 fast)
-                    lower = smoother/slower |  raise for instant response
-  PHONE_CONF_THRES— YOLO confidence needed to flag phone (0–1)
-                    lower = more phone detections
-
-  Score chart (approximate):
-  ┌─────────────────────────────────┬───────────┬──────────────────────┐
-  │ Situation                       │ Score     │ Alert?               │
-  ├─────────────────────────────────┼───────────┼──────────────────────┤
-  │ Facing forward, relaxed         │  0 – 15   │ No                   │
-  │ Minor glance (half threshold)   │ 10 – 20   │ No                   │
-  │ Just over threshold             │ 35 – 45   │ No  (below ALERT_SCORE)│
-  │ Clear look-away (1.5× thresh)   │ 50 – 65   │ YES (≥ ALERT_SCORE)  │
-  │ Extreme turn (2× threshold)     │ 65 – 75   │ YES                  │
-  │ Phone detected by YOLO          │ 90 – 95   │ YES                  │
-  └─────────────────────────────────┴───────────┴──────────────────────┘
 """
 
 import cv2
 import math
 import numpy as np
 
-# ╔══════════════════════════════════════════════════════════╗
-# ║                    TUNING ZONE                           ║
-# ╚══════════════════════════════════════════════════════════╝
+# TUNING ZONE                           
+YAW_THRESHOLD    = 28.0  
+PITCH_THRESHOLD  = 25.0  
 
-YAW_THRESHOLD    = 28.0  # degrees left/right  (try 25–35)
-PITCH_THRESHOLD  = 25.0  # degrees up/down     (try 20–30)
+ALERT_SCORE      = 55    #score that triggers red border + alarm
+                         
+EMA_ALPHA        = 0.12  
 
-ALERT_SCORE      = 55    # % score that triggers red border + alarm
-                         # (try 50–65; currently alerts on clear look-away)
-
-EMA_ALPHA        = 0.12  # reaction speed 0.05=very slow … 0.4=instant
-                         # (try 0.10–0.20)
-
-PHONE_CONF_THRES = 0.42  # YOLO confidence for phone  (try 0.35–0.55)
-YOLO_SKIP_FRAMES = 3     # run YOLO every N frames     (2=faster, 4=lighter)
-
-# ╔══════════════════════════════════════════════════════════╗
-# ║              END OF TUNING ZONE                          ║
-# ╚══════════════════════════════════════════════════════════╝
+PHONE_CONF_THRES = 0.42  #YOLO confidence for phone  
+YOLO_SKIP_FRAMES = 3     #YOLO every N frames   
 
 MODEL_POINTS = np.array([
     (0.0,    0.0,    0.0),
@@ -94,7 +59,7 @@ def _head_pose(landmarks, img_w, img_h):
     else:
         pitch = math.degrees(math.atan2(-rmat[2, 0], sy))
         yaw   = 0.0
-    return float(pitch), float(yaw), 0.0  # roll always 0 (unreliable)
+    return float(pitch), float(yaw), 0.0  
 
 
 def _distraction_score(yaw, pitch, phone_detected, phone_conf):
@@ -109,15 +74,13 @@ def _distraction_score(yaw, pitch, phone_detected, phone_conf):
     if phone_detected:
         return 90.0 + phone_conf * 5.0   # 90–95
 
-    yaw_ratio   = abs(yaw)   / YAW_THRESHOLD    # 0 → 1 at threshold
+    yaw_ratio   = abs(yaw)   / YAW_THRESHOLD    
     pitch_ratio = abs(pitch) / PITCH_THRESHOLD
-    deviation   = max(yaw_ratio, pitch_ratio)   # worst axis
+    deviation   = max(yaw_ratio, pitch_ratio)   
 
     if deviation >= 1.0:
-        # Looking away: 35 at threshold, +18.5 per extra threshold unit
         return min(78.0, 35.0 + (deviation - 1.0) * 37.0)
     else:
-        # Normal range: 0 → 25 as head approaches threshold
         return deviation * 25.0
 
 
@@ -156,7 +119,7 @@ class DistractionDetector:
     def process(self, face_landmarks, bgr_frame, img_w, img_h):
         self._fc += 1
 
-        # ── Head pose ────────────────────────────────────────────────────
+        #Head pose 
         try:
             pitch, yaw, _ = _head_pose(face_landmarks, img_w, img_h)
         except Exception:
@@ -167,19 +130,19 @@ class DistractionDetector:
             abs(pitch) > PITCH_THRESHOLD
         )
 
-        # ── Phone detection ──────────────────────────────────────────────
+        # Phone detection 
         if self._fc % YOLO_SKIP_FRAMES == 0:
             self._last_phone, self._last_phone_conf = self._detect_phone(bgr_frame)
 
         phone = self._last_phone or self.simulated_phone_use
         phone_conf = 1.0 if self.simulated_phone_use else self._last_phone_conf
 
-        # ── Score ────────────────────────────────────────────────────────
+        #Score 
         raw = _distraction_score(yaw, pitch, phone, phone_conf)
         self._ema = EMA_ALPHA * raw + (1 - EMA_ALPHA) * self._ema
         score = int(round(self._ema))
 
-        # ── Category ─────────────────────────────────────────────────────
+        #Category 
         if phone:
             category = "phone_use"
         elif looking_away:
@@ -187,7 +150,7 @@ class DistractionDetector:
         else:
             category = "normal"
 
-        # ── Confidence ───────────────────────────────────────────────────
+        #Confidence 
         if phone:
             confidence = phone_conf if phone_conf > 0 else 0.95
         elif looking_away:
@@ -200,7 +163,7 @@ class DistractionDetector:
             "distraction_score": score,
             "behavior_category": category,
             "confidence_score":  round(confidence, 2),
-            # ALERT_SCORE exported so server/dashboard can use it
+            #ALERT_SCORE exported for dashboard 
             "alert_threshold":   ALERT_SCORE,
             "raw_signals": {
                 "looking_away":       bool(looking_away),

@@ -1,4 +1,4 @@
-/* ── VIGYAAN Driver Console Application ───────────────────────────────────── */
+// VIGYAAN Driver Console Application 
 
 const API_DRIVER = "http://localhost:5001";
 const API_OBD    = "http://localhost:5002";
@@ -7,7 +7,7 @@ let activePhoneSimulation = false;
 let audioContext = null;
 let beepInterval = null;
 
-// ── Video stream with auto-retry ────────────────────────────────────────────
+//Video stream with auto-retry 
 function initVideoStream() {
     const videoImg   = document.getElementById("video-img");
     const placeholder = document.getElementById("video-placeholder");
@@ -39,10 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function handleVideoError() {
-    // Kept for HTML compatibility — initVideoStream handles it now
+    //for HTML compatibility — initVideoStream handles it now
 }
 
-// ── Polling Loops ──────────────────────────────────────────────────────────
+// Polling Loops 
 
 function startPolling() {
     setInterval(pollDriverStatus, 150);
@@ -73,7 +73,7 @@ async function pollOBDStatus() {
     }
 }
 
-// ── UI Update Methods ───────────────────────────────────────────────────────
+//UI Update Methods 
 
 function updateConnectionStatus(isConnected, message) {
     const dot = document.getElementById("connection-dot");
@@ -110,13 +110,13 @@ function updateDriverUI(data) {
     document.getElementById("pose-yaw").textContent   = `${Math.round(raw.head_pose.yaw_deg)}°`;
     document.getElementById("pose-roll").textContent  = `${Math.round(raw.head_pose.roll_deg)}°`;
 
-    // ── Behaviour badge ──────────────────────────────────────────────────
+    //Behaviour badge 
     updateBehaviourBadge(data.behavior_category, data.confidence_score);
 
-    // ── Alerts ───────────────────────────────────────────────────────────
+    //Alerts 
     const isMicrosleep    = raw.eye_closure_duration_sec >= 2.0;
     const isPhoneUse      = data.behavior_category === "phone_use";
-    const alertThreshold  = data.alert_threshold || 55;  // from ALERT_SCORE in detector
+    const alertThreshold  = data.alert_threshold || 55;  r
     const isCritical      = isMicrosleep || isPhoneUse ||
                             data.distraction_score >= alertThreshold ||
                             data.fatigue_score > 65;
@@ -128,7 +128,6 @@ function updateDriverUI(data) {
 }
 
 function updateBehaviourBadge(category, confidence) {
-    // Reuse camera-badge area or a dedicated element
     const el = document.getElementById("behaviour-badge");
     if (!el) return;
 
@@ -212,7 +211,7 @@ function updateFusedRisk(fatigue, distraction, phoneUse) {
     }
 }
 
-// ── Resets ─────────────────────────────────────────────────────────────────
+//Resets 
 
 function resetDriverUI() {
     setGaugeValue("gauge-fatigue",  "val-fatigue",  0);
@@ -234,7 +233,7 @@ function resetOBDUI() {
     updateHazardUI("normal");
 }
 
-// ── SVG Gauge Helper ────────────────────────────────────────────────────────
+//SVG Gauge Helper 
 
 function setGaugeValue(gaugeId, labelId, value) {
     const circle = document.getElementById(gaugeId);
@@ -248,7 +247,7 @@ function setGaugeValue(gaugeId, labelId, value) {
                         : "var(--accent-green)";
 }
 
-// ── Control Handlers ───────────────────────────────────────────────────────
+//Control Handlers 
 
 async function togglePhoneSimulation() {
     const btn = document.getElementById("btn-toggle-phone");
@@ -284,7 +283,7 @@ async function setOBDScenario(scenario) {
     }
 }
 
-// ── Audio Warning ──────────────────────────────────────────────────────────
+//Audio Warning 
 
 function triggerAudioWarning(enable) {
     if (enable) {

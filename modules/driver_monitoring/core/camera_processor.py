@@ -19,7 +19,7 @@ from mediapipe.tasks.python.vision import FaceLandmarker, FaceLandmarkerOptions,
 from modules.driver_monitoring.core.fatigue_detector import FatigueDetector
 from modules.driver_monitoring.core.distraction_detector import DistractionDetector
 
-# ── MediaPipe model download ─────────────────────────────────────────────────
+#MediaPipe model download 
 _MODEL_URL  = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task"
 _MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "face_landmarker.task")
 
