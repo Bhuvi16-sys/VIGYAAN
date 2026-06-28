@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function handleVideoError() {
-    //for HTML compatibility — initVideoStream handles it now
+    // Kept for HTML compatibility — initVideoStream handles it now
 }
 
 // Polling Loops 
@@ -116,7 +116,7 @@ function updateDriverUI(data) {
     //Alerts 
     const isMicrosleep    = raw.eye_closure_duration_sec >= 2.0;
     const isPhoneUse      = data.behavior_category === "phone_use";
-    const alertThreshold  = data.alert_threshold || 55;  r
+    const alertThreshold  = data.alert_threshold || 55;
     const isCritical      = isMicrosleep || isPhoneUse ||
                             data.distraction_score >= alertThreshold ||
                             data.fatigue_score > 65;
