@@ -1,0 +1,79 @@
+"""
+VIGYAAN — Main Orchestrator
+Launches both modular services (Driver Monitoring + OBD-II Simulation) concurrently.
+"""
+
+import os
+import sys
+import subprocess
+import time
+
+def main():
+    root_dir = os.path.dirname(os.path.abspath(__file__))
+    venv_python = os.path.join(root_dir, "venv", "Scripts", "python.exe")
+    if not os.path.exists(venv_python):
+        # Fallback to system python if venv isn't in root
+        venv_python = "python"
+
+    print("\n╔══════════════════════════════════════════════════════╗")
+    print("║            VIGYAAN — Service Orchestrator            ║")
+    print("╠══════════════════════════════════════════════════════╣")
+    print("║  Launching:                                          ║")
+    print("║    1. Driver Monitoring (Port 5001)                  ║")
+    print("║    2. OBD-II Telemetry (Port 5002)                   ║")
+    print("╠══════════════════════════════════════════════════════╣")
+    print("║  Dashboard:                                          ║")
+    print("║    Open modules/driver_monitoring/dashboard/index.html║")
+    print("╚══════════════════════════════════════════════════════╝\n")
+
+    # Set environment with UTF-8 encoding support
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+
+    processes = []
+    try:
+        # 1. Start Driver Monitoring
+        print("[Orchestrator] Starting Driver Monitoring Module...")
+        driver_script = os.path.join(root_dir, "modules", "driver_monitoring", "run.py")
+        p_driver = subprocess.Popen(
+            [venv_python, driver_script],
+            cwd=root_dir,
+            env=env
+        )
+        processes.append(p_driver)
+
+        # Give it a second to bind port
+        time.sleep(1.5)
+
+        # 2. Start OBD Telemetry
+        print("[Orchestrator] Starting OBD-II Telemetry Module...")
+        obd_script = os.path.join(root_dir, "modules", "obd_telemetry", "run.py")
+        p_obd = subprocess.Popen(
+            [venv_python, obd_script],
+            cwd=root_dir,
+            env=env
+        )
+        processes.append(p_obd)
+
+        print("\n[Orchestrator] Both services are running. Press Ctrl+C to terminate all.\n")
+
+        # Keep main thread alive
+        while True:
+            # Check if any process terminated unexpectedly
+            for p in processes:
+                if p.poll() is not None:
+                    print(f"\n[Orchestrator] Service {p.args} exited unexpectedly with code {p.returncode}")
+                    return
+            time.sleep(1)
+
+    except KeyboardInterrupt:
+        print("\n[Orchestrator] Terminating all services...")
+    finally:
+        for p in processes:
+            if p.poll() is None:
+                p.terminate()
+                p.wait()
+        print("[Orchestrator] All services stopped.")
+
+if __name__ == "__main__":
+    main()
