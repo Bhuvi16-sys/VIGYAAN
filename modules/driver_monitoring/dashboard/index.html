@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIGYAAN — Driver Intelligence Console</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  
+  <!-- Alert Overlay for Red Glowing Alarms -->
+  <div id="alarm-overlay" class="alarm-overlay"></div>
+
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="glass-panel main-header">
+      <div class="logo-area">
+        <span class="logo-accent">VIGYAAN</span>
+        <span class="logo-divider"></span>
+        <span class="logo-subtitle">Driver Intelligence Console</span>
+      </div>
+      <div class="status-indicator">
+        <span class="pulse-dot connected" id="connection-dot"></span>
+        <span class="status-text" id="connection-text">CONNECTING TO SYSTEM</span>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="dashboard-grid">
+
+      <!-- Left Panel: Video Feed & Simulator Controls -->
+      <section class="grid-col flex-col">
+        <div class="glass-panel video-panel flex-grow">
+          <div class="panel-header">
+            <h3>Live Camera Stream</h3>
+            <span class="badge" id="camera-badge">WEBCAM LIVE</span>
+          </div>
+          <div class="feed-wrapper">
+            <!-- Flask MJPEG Stream -->
+            <img src="http://localhost:5001/video_feed" alt="Video Stream" class="video-feed" id="video-img" onerror="handleVideoError()">
+            <div class="video-placeholder" id="video-placeholder">
+              <div class="spinner"></div>
+              <p>Waiting for webcam stream...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel simulator-panel">
+          <div class="panel-header">
+            <h3>Simulation & Demo Controls</h3>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Phone Use Simulation</label>
+            <div class="toggle-switch-wrapper">
+              <button class="btn btn-secondary" id="btn-toggle-phone" onclick="togglePhoneSimulation()">Simulate Phone Call</button>
+              <span class="toggle-status" id="phone-sim-status">OFF</span>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Vehicle OBD Scenario</label>
+            <div class="scenario-buttons">
+              <button class="btn btn-scen active" id="scen-normal" onclick="setOBDScenario('normal')">Normal</button>
+              <button class="btn btn-scen" id="scen-degraded" onclick="setOBDScenario('degraded')">Degraded</button>
+              <button class="btn btn-scen" id="scen-critical" onclick="setOBDScenario('critical')">Critical</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Middle Panel: Fatigue & Distraction Metrics (Bhuvi & Vaibhav) -->
+      <section class="grid-col flex-col">
+        <div class="glass-panel score-gauge-panel">
+          <div class="panel-header">
+            <h3>Driver State Indices</h3>
+          </div>
+          <div class="gauges-container">
+            <!-- Fatigue SVG Gauge -->
+            <div class="gauge-card">
+              <div class="svg-gauge-wrapper">
+                <svg class="gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
+                  <circle class="gauge-bar" id="gauge-fatigue" cx="50" cy="50" r="42" style="stroke-dashoffset: 264;"></circle>
+                </svg>
+                <div class="gauge-label-wrapper">
+                  <span class="gauge-val" id="val-fatigue">--</span>
+                  <span class="gauge-unit">%</span>
+                </div>
+              </div>
+              <span class="gauge-title">Fatigue Index</span>
+              <span class="gauge-desc">Bhuvi's Model (EAR + Blinks)</span>
+            </div>
+
+            <!-- Distraction SVG Gauge -->
+            <div class="gauge-card">
+              <div class="svg-gauge-wrapper">
+                <svg class="gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
+                  <circle class="gauge-bar" id="gauge-distract" cx="50" cy="50" r="42" style="stroke-dashoffset: 264;"></circle>
+                </svg>
+                <div class="gauge-label-wrapper">
+                  <span class="gauge-val" id="val-distract">--</span>
+                  <span class="gauge-unit">%</span>
+                </div>
+              </div>
+              <span class="gauge-title">Distraction Index</span>
+              <span class="gauge-desc">Vaibhav's Model (Pose + Phone)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel raw-signals-panel flex-grow">
+          <div class="panel-header">
+            <h3>Raw Telemetry & Signals</h3>
+          </div>
+          <div class="signals-grid">
+            <div class="sig-card">
+              <span class="sig-name">Eye Aspect Ratio (EAR)</span>
+              <span class="sig-val" id="sig-ear">--</span>
+            </div>
+            <div class="sig-card">
+              <span class="sig-name">Microsleep Duration</span>
+              <span class="sig-val" id="sig-closure">-- s</span>
+            </div>
+            <div class="sig-card">
+              <span class="sig-name">Blink Rate</span>
+              <span class="sig-val" id="sig-blink">-- bpm</span>
+            </div>
+            <div class="sig-card">
+              <span class="sig-name">Yawn Frequency (60s)</span>
+              <span class="sig-val" id="sig-yawn">--</span>
+            </div>
+            <div class="sig-card span-2">
+              <span class="sig-name">Head Pose Angle</span>
+              <div class="pose-row">
+                <div><span class="pose-val" id="pose-pitch">--</span><span class="pose-lbl">Pitch</span></div>
+                <div><span class="pose-val" id="pose-yaw">--</span><span class="pose-lbl">Yaw</span></div>
+                <div><span class="pose-val" id="pose-roll">--</span><span class="pose-lbl">Roll</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Vehicle Telemetry & Context Fusion -->
+      <section class="grid-col flex-col">
+        <div class="glass-panel vehicle-health-panel">
+          <div class="panel-header">
+            <h3>Vehicle Health (Divyam)</h3>
+            <span class="status-text-compact" id="obd-scenario-lbl">SCENARIO: NORMAL</span>
+          </div>
+          <div class="obd-grid">
+            <div class="obd-cell"><span class="obd-val" id="obd-speed">--</span><span class="obd-lbl">km/h</span></div>
+            <div class="obd-cell"><span class="obd-val" id="obd-rpm">--</span><span class="obd-lbl">RPM</span></div>
+            <div class="obd-cell"><span class="obd-val" id="obd-battery">--</span><span class="obd-lbl">Battery V</span></div>
+            <div class="obd-cell"><span class="obd-val" id="obd-coolant">--</span><span class="obd-lbl">Coolant °C</span></div>
+            <div class="obd-cell"><span class="obd-val" id="obd-brakes">--</span><span class="obd-lbl">Brakes Health %</span></div>
+            <div class="obd-cell"><span class="obd-val" id="obd-tires">--</span><span class="obd-lbl">Tires Health %</span></div>
+          </div>
+        </div>
+
+        <div class="glass-panel hazard-panel">
+          <div class="panel-header">
+            <h3>Road Hazard Feeds (Jatin)</h3>
+          </div>
+          <div class="hazard-content">
+            <div class="hazard-indicator" id="hazard-box">
+              <span class="hazard-icon" id="hazard-icon">✔</span>
+              <div class="hazard-info">
+                <h4 id="hazard-title">No Hazards Detected</h4>
+                <p id="hazard-desc">Road conditions appear optimal.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel fusion-panel flex-grow">
+          <div class="panel-header">
+            <h3>Context risk Fusion (Akanksha)</h3>
+          </div>
+          <div class="fusion-body">
+            <div class="fusion-score-card">
+              <div class="fusion-score-circle">
+                <span class="fusion-val" id="fusion-risk-val">--</span>
+                <span class="fusion-label">RISK LEVEL</span>
+              </div>
+              <div class="fusion-details">
+                <h4 id="fusion-alert-title">System Status Nominal</h4>
+                <p id="fusion-recs">Engine & Driver in sync.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
