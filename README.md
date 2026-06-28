@@ -9,17 +9,35 @@
 
 ```
 vigyaan_driver_monitor/
-├── core/
-│   ├── driver_monitor.py   ← fatigue & distraction detection (MediaPipe)
-│   └── obd_simulator.py    ← realistic OBD-II + vehicle health simulation
-├── api/
-│   └── server.py           ← Flask REST API (port 5001)
-├── dashboard/
-│   └── index.html          ← live visual dashboard (open in browser)
-├── tests/
-│   └── test_modules.py     ← self-test (no camera needed)
-├── run.py                  ← START HERE
-└── requirements.txt
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── run_all.py                      ← Main Orchestrator (run this!)
+├── modules/
+│   ├── driver_monitoring/          ← Bhuvi's & Vaibhav's Module (Port 5001)
+│   │   ├── api/
+│   │   │   └── server.py
+│   │   ├── core/
+│   │   │   ├── camera_processor.py
+│   │   │   ├── fatigue_detector.py
+│   │   │   └── distraction_detector.py
+│   │   ├── dashboard/              ← Sleek web interface
+│   │   │   └── index.html
+│   │   └── run.py
+│   │
+│   ├── obd_telemetry/              ← Divyam's Module (Port 5002)
+│   │   ├── api/
+│   │   │   └── server.py
+│   │   ├── core/
+│   │   │   └── obd_simulator.py
+│   │   └── run.py
+│   │
+│   └── road_hazard/                ← Jatin's Module (Port 5003)
+│
+├── context_engine/                 ← Akanksha's Module (Port 5000)
+├── shared/                         
+└── tests/                          
+    └── test_modules.py
 ```
 
 ---
@@ -43,11 +61,11 @@ pip install -r requirements.txt
 # Optional: run tests first (no camera needed)
 python tests/test_modules.py
 
-# Start the full module
-python run.py
+# Start both services concurrently
+python run_all.py
 ```
 
-Then open `dashboard/index.html` in your browser — it auto-polls the API every second.
+Then navigate to **http://localhost:5001/** in your browser to view the interactive dashboard.
 
 ---
 
