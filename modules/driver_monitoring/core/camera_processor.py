@@ -1,17 +1,36 @@
 """
 VIGYAAN — Camera Processor Thread
-Coordinates webcam frames, runs MediaPipe, and generates annotated JPG streams.
+Coordinates webcam frames, runs MediaPipe FaceLandmarker, and generates annotated JPG streams.
+Updated to use MediaPipe Tasks API (mediapipe >= 0.10, mp.solutions removed).
 """
 
 import cv2
 import time
 import threading
 import numpy as np
+import urllib.request
+import os
 from datetime import datetime, timezone
+
 import mediapipe as mp
+from mediapipe.tasks import python as mp_python
+from mediapipe.tasks.python.vision import FaceLandmarker, FaceLandmarkerOptions, RunningMode
 
 from modules.driver_monitoring.core.fatigue_detector import FatigueDetector
 from modules.driver_monitoring.core.distraction_detector import DistractionDetector
+
+#MediaPipe model download 
+_MODEL_URL  = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task"
+_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "face_landmarker.task")
+
+
+def _ensure_model() -> bytes:
+    if not os.path.exists(_MODEL_PATH):
+        print("[CameraProcessor] Downloading face_landmarker.task (~2 MB)…")
+        urllib.request.urlretrieve(_MODEL_URL, _MODEL_PATH)
+        print("[CameraProcessor] Download complete.")
+    with open(_MODEL_PATH, 'rb') as f:
+        return f.read()
 
 
 class CameraProcessor:
@@ -28,15 +47,22 @@ class CameraProcessor:
 
         # Shared states
         self._latest_payload = self._no_face_payload()
-        self._latest_frame   = None  # Raw JPEG bytes
+        self._latest_frame   = None
 
-        # MediaPipe Face Mesh
-        self._mp_face = mp.solutions.face_mesh.FaceMesh(
-            max_num_faces=1,
-            refine_landmarks=True,
-            min_detection_confidence=0.5,
+        # MediaPipe FaceLandmarker (Tasks API)
+        model_buf  = _ensure_model()
+        base_opts  = mp_python.BaseOptions(model_asset_buffer=model_buf)
+        options    = FaceLandmarkerOptions(
+            base_options=base_opts,
+            running_mode=RunningMode.IMAGE,
+            num_faces=1,
+            min_face_detection_confidence=0.5,
+            min_face_presence_confidence=0.5,
             min_tracking_confidence=0.5,
+            output_face_blendshapes=False,
+            output_facial_transformation_matrixes=False,
         )
+        self._face_landmarker = FaceLandmarker.create_from_options(options)
 
     def start(self):
         if self._running:
@@ -49,6 +75,7 @@ class CameraProcessor:
         self._running = False
         if self._thread:
             self._thread.join(timeout=3)
+        self._face_landmarker.close()
 
     def get_status(self):
         with self._lock:
@@ -74,31 +101,29 @@ class CameraProcessor:
                 time.sleep(0.01)
                 continue
 
-            # Mirror frame for intuitive dashboard view
+            # Mirror for intuitive dashboard view
             frame = cv2.flip(frame, 1)
-            
-            # Performance Optimization: Downscale frame to 640x480 to speed up MediaPipe processing
+
+            # Downscale to 640×480 for performance
             h, w = frame.shape[:2]
             if w > 640 or h > 480:
                 frame = cv2.resize(frame, (640, 480))
                 h, w = 480, 640
-                
+
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
-            # Process Face Mesh
-            result = self._mp_face.process(rgb)
+            # Run FaceLandmarker (Tasks API)
+            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+            result   = self._face_landmarker.detect(mp_image)
 
-            if result.multi_face_landmarks:
-                landmarks = result.multi_face_landmarks[0].landmark
+            if result.face_landmarks:
+                landmarks = result.face_landmarks[0]   # list of NormalizedLandmark
 
-                # Run fatigue & distraction engines
-                fatigue_res = self.fatigue_detector.process(landmarks, w, h)
-                distract_res = self.distraction_detector.process(landmarks, rgb, w, h)
+                fatigue_res  = self.fatigue_detector.process(landmarks, w, h)
+                # Pass BGR frame to distraction detector for YOLO phone detection
+                distract_res = self.distraction_detector.process(landmarks, frame, w, h)
 
-                # Combine outputs
                 payload = self._combine_results(fatigue_res, distract_res)
-
-                # Draw overlays on frame
                 self._draw_overlays(frame, landmarks, w, h, payload)
             else:
                 self.fatigue_detector.reset()
@@ -106,14 +131,13 @@ class CameraProcessor:
                 payload = self._no_face_payload()
                 self._draw_no_face_overlay(frame)
 
-            # Encode frame to JPEG
             _, jpeg = cv2.imencode('.jpg', frame)
-            
+
             with self._lock:
                 self._latest_payload = payload
                 self._latest_frame   = jpeg.tobytes()
 
-            elapsed = time.time() - t0
+            elapsed   = time.time() - t0
             sleep_for = frame_interval - elapsed
             if sleep_for > 0:
                 time.sleep(sleep_for)
@@ -121,8 +145,7 @@ class CameraProcessor:
         cap.release()
 
     def _combine_results(self, fatigue, distraction):
-        # Determine overall category
-        fatigue_score = fatigue["fatigue_score"]
+        fatigue_score     = fatigue["fatigue_score"]
         distraction_score = distraction["distraction_score"]
         behavior_category = distraction["behavior_category"]
 
@@ -144,7 +167,7 @@ class CameraProcessor:
             "confidence_score":  distraction["confidence_score"],
             "raw_signals": {
                 **fatigue["raw_signals"],
-                **distraction["raw_signals"]
+                **distraction["raw_signals"],
             }
         }
 
@@ -156,60 +179,55 @@ class CameraProcessor:
             "distraction_score": -1,
             "behavior_category": "unknown",
             "confidence_score":  0.0,
-            "raw_signals":       None
+            "raw_signals":       None,
         }
 
     def _draw_overlays(self, frame, landmarks, w, h, payload):
-        # 1. Draw subtle mesh indicators (eyes & mouth outer bounds)
-        # Left eye landmarks
-        for idx in [362, 385, 387, 263, 373, 380]:
-            cx, cy = int(landmarks[idx].x * w), int(landmarks[idx].y * h)
-            color = (0, 0, 255) if payload["raw_signals"]["eye_closure_duration_sec"] > 0.5 else (0, 255, 255)
+        raw = payload["raw_signals"]
+
+        # Eye landmark dots
+        for idx in [362, 385, 387, 263, 373, 380, 33, 160, 158, 133, 153, 144]:
+            cx = int(landmarks[idx].x * w)
+            cy = int(landmarks[idx].y * h)
+            color = (0, 0, 255) if raw.get("eye_closure_duration_sec", 0) > 0.5 else (0, 255, 255)
             cv2.circle(frame, (cx, cy), 2, color, -1)
 
-        # Right eye landmarks
-        for idx in [33, 160, 158, 133, 153, 144]:
-            cx, cy = int(landmarks[idx].x * w), int(landmarks[idx].y * h)
-            color = (0, 0, 255) if payload["raw_signals"]["eye_closure_duration_sec"] > 0.5 else (0, 255, 255)
-            cv2.circle(frame, (cx, cy), 2, color, -1)
-
-        # Mouth landmarks
+        # Mouth landmark dots
         for idx in [61, 291, 81, 178, 13, 402, 311, 308]:
-            cx, cy = int(landmarks[idx].x * w), int(landmarks[idx].y * h)
-            color = (0, 0, 255) if payload["raw_signals"]["yawn_detected"] else (0, 255, 0)
+            cx = int(landmarks[idx].x * w)
+            cy = int(landmarks[idx].y * h)
+            color = (0, 0, 255) if raw.get("yawn_detected") else (0, 255, 0)
             cv2.circle(frame, (cx, cy), 2, color, -1)
 
-        # 2. Draw head pose vector direction from Nose Tip (Landmark 1)
-        pose = payload["raw_signals"]["head_pose"]
-        pitch, yaw = pose["pitch_deg"], pose["yaw_deg"]
-        nose_cx, nose_cy = int(landmarks[1].x * w), int(landmarks[1].y * h)
-        # Scale movement factor
-        vec_x = int(nose_cx - yaw * 2.5)
-        vec_y = int(nose_cy + pitch * 2.5)
+        # Head pose vector
+        pose  = raw.get("head_pose", {"pitch_deg": 0, "yaw_deg": 0})
+        pitch = pose["pitch_deg"]
+        yaw   = pose["yaw_deg"]
+        nose_cx = int(landmarks[1].x * w)
+        nose_cy = int(landmarks[1].y * h)
+        vec_x   = int(nose_cx - yaw * 2.5)
+        vec_y   = int(nose_cy + pitch * 2.5)
         cv2.line(frame, (nose_cx, nose_cy), (vec_x, vec_y), (0, 212, 255), 3)
         cv2.circle(frame, (vec_x, vec_y), 4, (0, 212, 255), -1)
 
-        # 3. Draw On-screen status texts
-        font = cv2.FONT_HERSHEY_SIMPLEX
-        
-        # Color palettes
+        # Status text
+        font    = cv2.FONT_HERSHEY_SIMPLEX
         f_color = (0, 0, 255) if payload["fatigue_score"] > 60 else (0, 255, 0)
         d_color = (0, 0, 255) if payload["distraction_score"] > 60 else (0, 255, 0)
-        
-        cv2.putText(frame, f"FATIGUE: {payload['fatigue_score']}%", (20, 40), font, 0.7, f_color, 2)
+        cv2.putText(frame, f"FATIGUE: {payload['fatigue_score']}%",      (20, 40),  font, 0.7, f_color, 2)
         cv2.putText(frame, f"DISTRACTION: {payload['distraction_score']}%", (20, 70), font, 0.7, d_color, 2)
         cv2.putText(frame, f"BEHAVIOR: {payload['behavior_category'].upper()}", (20, 100), font, 0.7, (255, 255, 0), 2)
 
-        # Draw warnings for severe states
+        # Alert overlays
         if payload["behavior_category"] == "phone_use":
             cv2.rectangle(frame, (0, 0), (w, h), (0, 0, 255), 6)
             cv2.putText(frame, "!!! PHONE USE DETECTED !!!", (w // 2 - 180, h // 2), font, 0.9, (0, 0, 255), 3)
-        elif payload["raw_signals"]["eye_closure_duration_sec"] >= 2.0:
+        elif raw.get("eye_closure_duration_sec", 0) >= 2.0:
             cv2.rectangle(frame, (0, 0), (w, h), (0, 0, 255), 6)
             cv2.putText(frame, "!!! MICROSLEEP ALERT !!!", (w // 2 - 150, h // 2), font, 0.9, (0, 0, 255), 3)
 
     def _draw_no_face_overlay(self, frame):
         h, w = frame.shape[:2]
         cv2.rectangle(frame, (0, 0), (w, h), (0, 165, 255), 4)
-        cv2.putText(frame, "OUT OF FRAME / NO FACE DETECTED", (w // 2 - 190, h // 2), 
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 165, 255), 2)
+        cv2.putText(frame, "OUT OF FRAME / NO FACE DETECTED",
+                    (w // 2 - 190, h // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 165, 255), 2)

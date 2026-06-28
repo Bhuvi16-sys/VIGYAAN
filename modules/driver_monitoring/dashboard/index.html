@@ -44,7 +44,7 @@
           </div>
           <div class="feed-wrapper">
             <!-- Flask MJPEG Stream -->
-            <img src="http://localhost:5001/video_feed" alt="Video Stream" class="video-feed" id="video-img" onerror="handleVideoError()">
+            <img src="" alt="Video Stream" class="video-feed" id="video-img" onerror="handleVideoError()">
             <div class="video-placeholder" id="video-placeholder">
               <div class="spinner"></div>
               <p>Waiting for webcam stream...</p>
@@ -112,6 +112,10 @@
               <span class="gauge-title">Distraction Index</span>
               <span class="gauge-desc">Vaibhav's Model (Pose + Phone)</span>
             </div>
+          </div>
+          <!-- Behaviour status row -->
+          <div style="text-align:center; margin-top: 8px;">
+            <span id="behaviour-badge" style="font-family:'JetBrains Mono',monospace; font-size:0.85rem; letter-spacing:0.08em; color:var(--accent-green);">● NORMAL</span>
           </div>
         </div>
 
