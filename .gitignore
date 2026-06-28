@@ -39,3 +39,8 @@ env/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Model weight files (auto-downloaded, do not commit)
+face_landmarker.task
+*.pt
+*.task
