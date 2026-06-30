@@ -1,211 +1,672 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VIGYAAN — Driver Intelligence Console</title>
-  
-  <!-- Premium Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIGYAAN — Context-Aware Intelligent Mobility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-900:#070b10;
+    --ink-800:#0d1420;
+    --ink-700:#141f2e;
+    --line:#1f2c3d;
+    --grid-line: rgba(143,255,196,0.06);
+    --signal:#5ee6c4;
+    --signal-dim:#2c6d5c;
+    --alert:#ff7a59;
+    --paper:#e9eef2;
+    --paper-dim:#8d9bab;
+    --paper-faint:#4b5868;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink-900);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--signal); color:var(--ink-900); }
+
+  .display{ font-family:'Space Grotesk', sans-serif; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{ color:inherit; }
+
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:1; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(10px);
+    background:rgba(7,11,16,0.78);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{ width:30px; height:30px; }
+  .brand-name{ font-weight:600; letter-spacing:0.06em; font-size:1.05rem; }
+  .nav-links{ display:flex; gap:32px; font-size:0.88rem; color:var(--paper-dim); }
+  .nav-links a{ text-decoration:none; transition:color .15s; }
+  .nav-links a:hover{ color:var(--signal); }
+  .nav-cta{
+    font-size:0.82rem; padding:9px 18px; border:1px solid var(--signal-dim);
+    border-radius:3px; color:var(--signal); text-decoration:none;
+    transition: all .15s;
+  }
+  .nav-cta:hover{ background:var(--signal); color:var(--ink-900); border-color:var(--signal); }
+  @media (max-width:860px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:96px 0 110px; position:relative; }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:0.74rem;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--signal); border:1px solid var(--signal-dim);
+    padding:6px 12px; border-radius:2px; margin-bottom:28px;
+  }
+  .pulse-dot{
+    width:6px; height:6px; border-radius:50%; background:var(--signal);
+    box-shadow:0 0 0 0 rgba(94,230,196,0.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(94,230,196,0.55); }
+    70%{ box-shadow:0 0 0 8px rgba(94,230,196,0); }
+    100%{ box-shadow:0 0 0 0 rgba(94,230,196,0); }
+  }
+  .hero-grid{ display:grid; grid-template-columns: 1.15fr 0.85fr; gap:64px; align-items:center; }
+  @media (max-width:920px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .full-form{
+    font-size:0.92rem; color:var(--paper-dim); margin-bottom:18px;
+    letter-spacing:0.01em;
+  }
+  .full-form b{ color:var(--paper); font-weight:600; }
+
+  h1.headline{
+    font-size:clamp(2.4rem, 5vw, 3.6rem);
+    font-weight:700; line-height:1.06; letter-spacing:-0.01em;
+    margin-bottom:24px;
+  }
+  h1.headline .accent{ color:var(--signal); }
+
+  .tagline{
+    font-size:1.15rem; color:var(--paper-dim); max-width:48ch;
+    margin-bottom:36px; font-weight:400;
+  }
+  .tagline em{ color:var(--paper); font-style:normal; font-weight:500; }
+
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn-primary{
+    background:var(--signal); color:var(--ink-900); font-weight:600;
+    font-size:0.92rem; padding:13px 26px; border-radius:3px; text-decoration:none;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 6px 20px rgba(94,230,196,0.22); }
+  .btn-secondary{
+    border:1px solid var(--line); color:var(--paper);
+    font-size:0.92rem; padding:13px 26px; border-radius:3px; text-decoration:none;
+    transition: border-color .15s;
+  }
+  .btn-secondary:hover{ border-color:var(--signal-dim); }
+
+  /* HUD panel */
+  .hud{
+    border:1px solid var(--line); border-radius:6px; background:var(--ink-800);
+    padding:22px; position:relative; overflow:hidden;
+  }
+  .hud::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg, transparent, var(--signal), transparent);
+    opacity:0.5;
+  }
+  .hud-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:11px 0; border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace; font-size:0.8rem;
+  }
+  .hud-row:last-child{ border-bottom:none; }
+  .hud-label{ color:var(--paper-dim); }
+  .hud-val{ color:var(--signal); font-weight:500; }
+  .hud-val.warn{ color:var(--alert); }
+  .hud-title{
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem;
+    text-transform:uppercase; letter-spacing:0.1em; color:var(--paper-faint);
+    margin-bottom:14px; display:flex; justify-content:space-between;
+  }
+  .bar-track{ width:80px; height:4px; background:var(--line); border-radius:2px; overflow:hidden; }
+  .bar-fill{ height:100%; background:var(--signal); border-radius:2px; }
+  .bar-fill.warn{ background:var(--alert); }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding:96px 0; position:relative; }
+  .section-head{ margin-bottom:56px; max-width:640px; }
+  .kicker{
+    font-family:'JetBrains Mono', monospace; font-size:0.74rem;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--signal);
+    margin-bottom:14px; display:block;
+  }
+  h2.section-title{
+    font-size:clamp(1.7rem, 3vw, 2.3rem); font-weight:700; letter-spacing:-0.01em;
+    margin-bottom:14px;
+  }
+  .section-sub{ color:var(--paper-dim); font-size:1.02rem; max-width:56ch; }
+
+  /* ---------- FEATURES ---------- */
+  .feat-list{ border-top:1px solid var(--line); }
+  .feat-row{
+    display:grid; grid-template-columns: 90px 1fr 1.1fr; gap:36px;
+    padding:38px 0; border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  @media (max-width:780px){ .feat-row{ grid-template-columns:1fr; gap:14px; } }
+  .feat-id{
+    font-family:'JetBrains Mono', monospace; font-size:0.85rem; color:var(--paper-faint);
+  }
+  .feat-id .core-flag{
+    display:block; margin-top:8px; font-size:0.66rem; color:var(--signal);
+    letter-spacing:0.08em;
+  }
+  .feat-name{ font-size:1.25rem; font-weight:600; font-family:'Space Grotesk', sans-serif; }
+  .feat-name .small-sub{
+    display:block; font-size:0.82rem; font-weight:400; color:var(--paper-faint); margin-top:4px;
+  }
+  .feat-desc{ color:var(--paper-dim); font-size:0.97rem; }
+  .feat-row.core{ background:linear-gradient(90deg, rgba(94,230,196,0.04), transparent); }
+  .feat-row.core .feat-name{ color:var(--signal); }
+
+  /* ---------- ARCHITECTURE / SIGNATURE STRIP ---------- */
+  .flow-strip{
+    border:1px solid var(--line); border-radius:6px; background:var(--ink-800);
+    padding:40px 32px; display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap; margin-top:8px;
+  }
+  .flow-node{ text-align:center; flex:1; min-width:130px; }
+  .flow-node .node-box{
+    border:1px solid var(--line); border-radius:5px; padding:16px 10px;
+    background:var(--ink-900); font-family:'JetBrains Mono', monospace; font-size:0.76rem;
+    color:var(--paper-dim); margin-bottom:8px;
+  }
+  .flow-node.core .node-box{
+    border-color:var(--signal); color:var(--signal); background:rgba(94,230,196,0.06);
+  }
+  .flow-node .node-label{ font-size:0.72rem; color:var(--paper-faint); }
+  .flow-arrow{ color:var(--paper-faint); font-size:1.1rem; flex-shrink:0; }
+  @media (max-width:780px){ .flow-strip{ flex-direction:column; } .flow-arrow{ transform:rotate(90deg); } }
+
+  /* ---------- GUIDELINES (interactive walkthrough) ---------- */
+  .walkthrough{
+    display:grid; grid-template-columns: 360px 1fr; gap:0;
+    border:1px solid var(--line); border-radius:6px; overflow:hidden;
+    background:var(--ink-800);
+  }
+  @media (max-width:920px){ .walkthrough{ grid-template-columns:1fr; } }
+
+  .step-rail{ border-right:1px solid var(--line); }
+  @media (max-width:920px){ .step-rail{ border-right:none; border-bottom:1px solid var(--line); } }
+
+  .step-btn{
+    width:100%; text-align:left; background:transparent; border:none;
+    border-bottom:1px solid var(--line); cursor:pointer;
+    padding:20px 24px; display:flex; gap:16px; align-items:flex-start;
+    font-family:'Inter', sans-serif; color:var(--paper-dim);
+    transition: background .15s, border-color .15s;
+    position:relative;
+  }
+  .step-btn:last-child{ border-bottom:none; }
+  .step-btn:hover{ background:rgba(94,230,196,0.04); }
+  .step-btn::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
+    background:transparent; transition:background .15s;
+  }
+  .step-btn.active{ background:rgba(94,230,196,0.06); color:var(--paper); }
+  .step-btn.active::before{ background:var(--signal); }
+  .step-btn.safety-step.active::before{ background:var(--alert); }
+
+  .step-num-badge{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem;
+    color:var(--paper-faint); border:1px solid var(--line); border-radius:3px;
+    width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition: all .15s;
+  }
+  .step-btn.active .step-num-badge{ color:var(--signal); border-color:var(--signal-dim); }
+  .step-btn.safety-step.active .step-num-badge{ color:var(--alert); border-color:var(--alert); }
+
+  .step-btn-title{ font-weight:600; font-size:0.95rem; margin-bottom:4px; font-family:'Space Grotesk', sans-serif; }
+  .step-btn.active .step-btn-title{ color:var(--paper); }
+  .step-btn-sub{ font-size:0.8rem; color:var(--paper-faint); }
+
+  .step-stage{ padding:36px 40px; min-height:380px; display:flex; flex-direction:column; }
+  .stage-kicker{
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--signal); margin-bottom:10px;
+  }
+  .stage-kicker.warn{ color:var(--alert); }
+  .stage-title{ font-size:1.35rem; font-weight:700; font-family:'Space Grotesk', sans-serif; margin-bottom:14px; }
+  .stage-desc{ color:var(--paper-dim); font-size:0.96rem; max-width:54ch; margin-bottom:28px; }
+
+  .stage-visual{
+    border:1px solid var(--line); border-radius:5px; background:var(--ink-900);
+    padding:20px 22px; margin-top:auto;
+  }
+  .stage-visual .hud-row{ font-size:0.82rem; }
+
+  .progress-track{ display:flex; gap:6px; margin-bottom:4px; }
+  .progress-seg{ height:3px; flex:1; background:var(--line); border-radius:2px; overflow:hidden; }
+  .progress-seg span{ display:block; height:100%; width:0%; background:var(--signal); transition:width .25s; }
+  .progress-seg.safety span{ background:var(--alert); }
+  .progress-seg.filled span{ width:100%; }
+
+  .stage-nav{ display:flex; justify-content:space-between; margin-top:24px; }
+  .stage-nav button{
+    font-family:'JetBrains Mono', monospace; font-size:0.8rem; background:transparent;
+    border:1px solid var(--line); color:var(--paper-dim); padding:9px 16px;
+    border-radius:3px; cursor:pointer; transition: all .15s;
+  }
+  .stage-nav button:hover:not(:disabled){ border-color:var(--signal-dim); color:var(--signal); }
+  .stage-nav button:disabled{ opacity:0.35; cursor:default; }
+
+  .checklist{ list-style:none; margin-top:4px; }
+  .checklist li{
+    font-size:0.88rem; color:var(--paper-dim); padding:7px 0; display:flex; gap:10px; align-items:flex-start;
+  }
+  .checklist li .mark{ color:var(--signal); flex-shrink:0; font-family:'JetBrains Mono', monospace; }
+  .checklist.safety li .mark{ color:var(--alert); }
+
+  /* ---------- SETUP CODE ---------- */
+  .code-block{
+    background:var(--ink-800); border:1px solid var(--line); border-radius:6px;
+    padding:20px 24px; font-family:'JetBrains Mono', monospace; font-size:0.84rem;
+    color:var(--paper-dim); overflow-x:auto; margin-top:24px;
+  }
+  .code-block .ln{ color:var(--signal); }
+  .code-block .cmt{ color:var(--paper-faint); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line); padding:48px 0; margin-top:40px;
+  }
+  .footer-inner{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;
+  }
+  .footer-tag{ font-size:0.84rem; color:var(--paper-faint); }
+  .footer-links{ display:flex; gap:24px; font-size:0.84rem; color:var(--paper-dim); }
+  .footer-links a{ text-decoration:none; }
+  .footer-links a:hover{ color:var(--signal); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
 </head>
 <body>
-  
-  <!-- Alert Overlay for Red Glowing Alarms -->
-  <div id="alarm-overlay" class="alarm-overlay"></div>
 
-  <div class="app-container">
-    
-    <!-- Header -->
-    <header class="glass-panel main-header">
-      <div class="logo-area">
-        <span class="logo-accent">VIGYAAN</span>
-        <span class="logo-divider"></span>
-        <span class="logo-subtitle">Driver Intelligence Console</span>
-      </div>
-      <div class="status-indicator">
-        <span class="pulse-dot connected" id="connection-dot"></span>
-        <span class="status-text" id="connection-text">CONNECTING TO SYSTEM</span>
-      </div>
-    </header>
+<div class="bg-grid"></div>
 
-    <!-- Main Grid -->
-    <main class="dashboard-grid">
-
-      <!-- Left Panel: Video Feed & Simulator Controls -->
-      <section class="grid-col flex-col">
-        <div class="glass-panel video-panel flex-grow">
-          <div class="panel-header">
-            <h3>Live Camera Stream</h3>
-            <span class="badge" id="camera-badge">WEBCAM LIVE</span>
-          </div>
-          <div class="feed-wrapper">
-            <!-- Flask MJPEG Stream -->
-            <img src="" alt="Video Stream" class="video-feed" id="video-img" onerror="handleVideoError()">
-            <div class="video-placeholder" id="video-placeholder">
-              <div class="spinner"></div>
-              <p>Waiting for webcam stream...</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-panel simulator-panel">
-          <div class="panel-header">
-            <h3>Simulation & Demo Controls</h3>
-          </div>
-          <div class="control-group">
-            <label class="control-label">Phone Use Simulation</label>
-            <div class="toggle-switch-wrapper">
-              <button class="btn btn-secondary" id="btn-toggle-phone" onclick="togglePhoneSimulation()">Simulate Phone Call</button>
-              <span class="toggle-status" id="phone-sim-status">OFF</span>
-            </div>
-          </div>
-          <div class="control-group">
-            <label class="control-label">Vehicle OBD Scenario</label>
-            <div class="scenario-buttons">
-              <button class="btn btn-scen active" id="scen-normal" onclick="setOBDScenario('normal')">Normal</button>
-              <button class="btn btn-scen" id="scen-degraded" onclick="setOBDScenario('degraded')">Degraded</button>
-              <button class="btn btn-scen" id="scen-critical" onclick="setOBDScenario('critical')">Critical</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Middle Panel: Fatigue & Distraction Metrics (Bhuvi & Vaibhav) -->
-      <section class="grid-col flex-col">
-        <div class="glass-panel score-gauge-panel">
-          <div class="panel-header">
-            <h3>Driver State Indices</h3>
-          </div>
-          <div class="gauges-container">
-            <!-- Fatigue SVG Gauge -->
-            <div class="gauge-card">
-              <div class="svg-gauge-wrapper">
-                <svg class="gauge-svg" viewBox="0 0 100 100">
-                  <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
-                  <circle class="gauge-bar" id="gauge-fatigue" cx="50" cy="50" r="42" style="stroke-dashoffset: 264;"></circle>
-                </svg>
-                <div class="gauge-label-wrapper">
-                  <span class="gauge-val" id="val-fatigue">--</span>
-                  <span class="gauge-unit">%</span>
-                </div>
-              </div>
-              <span class="gauge-title">Fatigue Index</span>
-              <span class="gauge-desc">Bhuvi's Model (EAR + Blinks)</span>
-            </div>
-
-            <!-- Distraction SVG Gauge -->
-            <div class="gauge-card">
-              <div class="svg-gauge-wrapper">
-                <svg class="gauge-svg" viewBox="0 0 100 100">
-                  <circle class="gauge-bg" cx="50" cy="50" r="42"></circle>
-                  <circle class="gauge-bar" id="gauge-distract" cx="50" cy="50" r="42" style="stroke-dashoffset: 264;"></circle>
-                </svg>
-                <div class="gauge-label-wrapper">
-                  <span class="gauge-val" id="val-distract">--</span>
-                  <span class="gauge-unit">%</span>
-                </div>
-              </div>
-              <span class="gauge-title">Distraction Index</span>
-              <span class="gauge-desc">Vaibhav's Model (Pose + Phone)</span>
-            </div>
-          </div>
-          <!-- Behaviour status row -->
-          <div style="text-align:center; margin-top: 8px;">
-            <span id="behaviour-badge" style="font-family:'JetBrains Mono',monospace; font-size:0.85rem; letter-spacing:0.08em; color:var(--accent-green);">● NORMAL</span>
-          </div>
-        </div>
-
-        <div class="glass-panel raw-signals-panel flex-grow">
-          <div class="panel-header">
-            <h3>Raw Telemetry & Signals</h3>
-          </div>
-          <div class="signals-grid">
-            <div class="sig-card">
-              <span class="sig-name">Eye Aspect Ratio (EAR)</span>
-              <span class="sig-val" id="sig-ear">--</span>
-            </div>
-            <div class="sig-card">
-              <span class="sig-name">Microsleep Duration</span>
-              <span class="sig-val" id="sig-closure">-- s</span>
-            </div>
-            <div class="sig-card">
-              <span class="sig-name">Blink Rate</span>
-              <span class="sig-val" id="sig-blink">-- bpm</span>
-            </div>
-            <div class="sig-card">
-              <span class="sig-name">Yawn Frequency (60s)</span>
-              <span class="sig-val" id="sig-yawn">--</span>
-            </div>
-            <div class="sig-card span-2">
-              <span class="sig-name">Head Pose Angle</span>
-              <div class="pose-row">
-                <div><span class="pose-val" id="pose-pitch">--</span><span class="pose-lbl">Pitch</span></div>
-                <div><span class="pose-val" id="pose-yaw">--</span><span class="pose-lbl">Yaw</span></div>
-                <div><span class="pose-val" id="pose-roll">--</span><span class="pose-lbl">Roll</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Panel: Vehicle Telemetry & Context Fusion -->
-      <section class="grid-col flex-col">
-        <div class="glass-panel vehicle-health-panel">
-          <div class="panel-header">
-            <h3>Vehicle Health (Divyam)</h3>
-            <span class="status-text-compact" id="obd-scenario-lbl">SCENARIO: NORMAL</span>
-          </div>
-          <div class="obd-grid">
-            <div class="obd-cell"><span class="obd-val" id="obd-speed">--</span><span class="obd-lbl">km/h</span></div>
-            <div class="obd-cell"><span class="obd-val" id="obd-rpm">--</span><span class="obd-lbl">RPM</span></div>
-            <div class="obd-cell"><span class="obd-val" id="obd-battery">--</span><span class="obd-lbl">Battery V</span></div>
-            <div class="obd-cell"><span class="obd-val" id="obd-coolant">--</span><span class="obd-lbl">Coolant °C</span></div>
-            <div class="obd-cell"><span class="obd-val" id="obd-brakes">--</span><span class="obd-lbl">Brakes Health %</span></div>
-            <div class="obd-cell"><span class="obd-val" id="obd-tires">--</span><span class="obd-lbl">Tires Health %</span></div>
-          </div>
-        </div>
-
-        <div class="glass-panel hazard-panel">
-          <div class="panel-header">
-            <h3>Road Hazard Feeds (Jatin)</h3>
-          </div>
-          <div class="hazard-content">
-            <div class="hazard-indicator" id="hazard-box">
-              <span class="hazard-icon" id="hazard-icon">✔</span>
-              <div class="hazard-info">
-                <h4 id="hazard-title">No Hazards Detected</h4>
-                <p id="hazard-desc">Road conditions appear optimal.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-panel fusion-panel flex-grow">
-          <div class="panel-header">
-            <h3>Context risk Fusion (Akanksha)</h3>
-          </div>
-          <div class="fusion-body">
-            <div class="fusion-score-card">
-              <div class="fusion-score-circle">
-                <span class="fusion-val" id="fusion-risk-val">--</span>
-                <span class="fusion-label">RISK LEVEL</span>
-              </div>
-              <div class="fusion-details">
-                <h4 id="fusion-alert-title">System Status Nominal</h4>
-                <p id="fusion-recs">Engine & Driver in sync.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
+<nav>
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#1f2c3d" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="12" fill="none" stroke="#2c6d5c" stroke-width="1.2"/>
+        <path d="M20 4 L20 11 M20 29 L20 36 M4 20 L11 20 M29 20 L36 20" stroke="#1f2c3d" stroke-width="1.2"/>
+        <path d="M13 24 L18 15 L22 21 L27 14" fill="none" stroke="#5ee6c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="27" cy="14" r="2.2" fill="#5ee6c4"/>
+      </svg>
+      <span class="brand-name display">VIGYAAN</span>
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#architecture">How it reasons</a>
+      <a href="#guidelines">Guidelines</a>
+      <a href="#setup">Setup</a>
+    </div>
+    <a href="/dashboard.html" class="nav-cta mono">Get started →</a>
   </div>
+</nav>
 
-  <script src="js/app.js"></script>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-eyebrow"><span class="pulse-dot"></span> CONTEXT ENGINE — LIVE REASONING DEMO</span>
+      <div class="full-form mono">
+        <b>V</b>ehicle <b>I</b>ntelligence <b>G</b>rid for <b>Y</b>ielding <b>A</b>daptive <b>A</b>utonomous <b>N</b>avigation
+      </div>
+      <h1 class="headline display">
+        From reactive vehicles<br>to <span class="accent">context-aware</span><br>intelligent mobility.
+      </h1>
+      <p class="tagline">
+        VIGYAAN reads the road, the driver, and the vehicle at once — fusing what's <em>seen</em>, what's <em>felt</em>, and what's <em>known</em> into a single reasoning layer that decides what matters, before a reactive system even notices.
+      </p>
+      <div class="hero-actions">
+        <a href="/dashboard.html" class="btn-primary mono">Run the demo →</a>
+        <a href="#architecture" class="btn-secondary mono">See how it reasons</a>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-title"><span>CONTEXT_STREAM // SIM</span><span>t+00:14:02</span></div>
+      <div class="hud-row">
+        <span class="hud-label">Driver state</span>
+        <span class="hud-val warn">FATIGUE RISING</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">OBD-II feed</span>
+        <span class="hud-val">NOMINAL</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Road hazard (cam)</span>
+        <span class="hud-val warn">WET SURFACE — 40m</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Reasoning core</span>
+        <span class="bar-track"><span class="bar-fill warn" style="width:78%"></span></span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">Decision</span>
+        <span class="hud-val">ADVISE SLOWDOWN + ALERT DRIVER</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">// our features</span>
+      <h2 class="section-title display">Four signals. One judgment call.</h2>
+      <p class="section-sub">Each module watches a different layer of the driving moment. None of them act alone — they all feed the same reasoning core.</p>
+    </div>
+
+    <div class="feat-list">
+      <div class="feat-row">
+        <div class="feat-id mono">01</div>
+        <div class="feat-name">Driver Monitoring<span class="small-sub">Fatigue & distraction detection</span></div>
+        <div class="feat-desc">Tracks eye closure, head pose, and attention drift in real time to catch the moment a driver checks out — before it becomes a hazard.</div>
+      </div>
+      <div class="feat-row">
+        <div class="feat-id mono">02</div>
+        <div class="feat-name">Vehicle Health Feed<span class="small-sub">Simulated OBD-II telemetry</span></div>
+        <div class="feat-desc">Streams simulated engine, brake, and tire diagnostics so the reasoning core always knows what the vehicle itself is capable of, right now.</div>
+      </div>
+      <div class="feat-row">
+        <div class="feat-id mono">03</div>
+        <div class="feat-name">Road Hazard Detection<span class="small-sub">Camera-based perception</span></div>
+        <div class="feat-desc">Reads the road surface ahead — potholes, wet patches, debris, poor visibility — and turns raw frames into hazard signals the core can weigh.</div>
+      </div>
+      <div class="feat-row core">
+        <div class="feat-id mono">04<span class="core-flag">★ CORE</span></div>
+        <div class="feat-name">Context Reasoning Engine<span class="small-sub">The core innovation</span></div>
+        <div class="feat-desc">Fuses driver state, vehicle health, and road hazard into one decision — not three separate alarms. This is what makes VIGYAAN adaptive instead of merely reactive.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">// how it reasons</span>
+      <h2 class="section-title display">Three inputs, fused into one call.</h2>
+      <p class="section-sub">A reactive system fires three separate alerts. VIGYAAN asks what they mean together, then makes a single, context-aware recommendation.</p>
+    </div>
+
+    <div class="flow-strip">
+      <div class="flow-node"><div class="node-box">DRIVER<br>MONITOR</div><div class="node-label mono">attention signal</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="node-box">OBD-II<br>FEED</div><div class="node-label mono">vehicle state</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="node-box">HAZARD<br>CAM</div><div class="node-label mono">road condition</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node core"><div class="node-box">CONTEXT<br>ENGINE</div><div class="node-label mono">fused judgment</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="node-box">ADAPTIVE<br>ACTION</div><div class="node-label mono">advise / alert / yield</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="guidelines">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">// user guidelines</span>
+      <h2 class="section-title display">How to use the VIGYAAN dashboard.</h2>
+      <p class="section-sub">Click through each step to see what you'll find on the live dashboard, what it means, and what to do with it.</p>
+    </div>
+
+    <div class="walkthrough">
+      <div class="step-rail" id="stepRail"></div>
+      <div class="step-stage" id="stepStage"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const steps = [
+    {
+      title: "Open the dashboard",
+      sub: "Step 1 — getting in",
+      kicker: "GETTING STARTED",
+      stageTitle: "Launch the live view",
+      desc: "Head to the dashboard tab to bring up the live Context Stream — the same fused view you saw in the hero above, now running on your session.",
+      checklist: [
+        "No sign-up needed to view the demo stream",
+        "Three input feeds connect automatically: driver, vehicle, road",
+        "Give it a few seconds to sync all three before reading values"
+      ],
+      visual: [
+        { label:"Driver feed", val:"CONNECTING…", warn:false },
+        { label:"OBD-II feed", val:"CONNECTING…", warn:false },
+        { label:"Hazard cam", val:"CONNECTING…", warn:false },
+      ]
+    },
+    {
+      title: "Read the driver panel",
+      sub: "Step 2 — attention state",
+      kicker: "DRIVER MONITORING",
+      stageTitle: "Know what 'fatigue rising' means",
+      desc: "This panel reflects eye closure and head pose, sampled continuously. Status moves through three states — you don't need to act on NOMINAL, but ELEVATED and RISING are worth watching.",
+      checklist: [
+        "NOMINAL — driver attention is steady, no action needed",
+        "ELEVATED — early drift detected, dashboard will flag it in amber",
+        "RISING — sustained signal, the core will factor this into its next decision"
+      ],
+      visual: [
+        { label:"Eye closure", val:"NORMAL", warn:false },
+        { label:"Head pose drift", val:"+12%", warn:true },
+        { label:"Attention status", val:"ELEVATED", warn:true },
+      ]
+    },
+    {
+      title: "Check vehicle health",
+      sub: "Step 3 — OBD-II feed",
+      kicker: "VEHICLE HEALTH",
+      stageTitle: "Read the simulated telemetry",
+      desc: "This is a simulated OBD-II feed, not live hardware. It exists so the reasoning core has a sense of what the vehicle is actually capable of in the moment — not just what's happening outside it.",
+      checklist: [
+        "Engine, brake, and tire values refresh on a simulated cycle",
+        "A NOMINAL feed doesn't override hazard or driver warnings",
+        "Use this panel to understand inputs, not to diagnose a real vehicle"
+      ],
+      visual: [
+        { label:"Engine status", val:"NOMINAL", warn:false },
+        { label:"Brake response", val:"NOMINAL", warn:false },
+        { label:"Tire pressure", val:"NOMINAL", warn:false },
+      ]
+    },
+    {
+      title: "Watch for road hazards",
+      sub: "Step 4 — camera perception",
+      kicker: "ROAD HAZARD DETECTION",
+      stageTitle: "See what the camera sees",
+      desc: "The hazard feed turns camera frames into flagged conditions ahead — wet surfaces, debris, poor visibility. A flagged hazard alone won't trigger an action; it has to pass through the reasoning core first.",
+      checklist: [
+        "Hazards are tagged with an estimated distance, not a fixed alert",
+        "A single hazard flag is informational until the core weighs it",
+        "Distance updates live as the simulated vehicle approaches"
+      ],
+      visual: [
+        { label:"Surface condition", val:"WET — 40m", warn:true },
+        { label:"Visibility", val:"NORMAL", warn:false },
+        { label:"Debris detected", val:"NONE", warn:false },
+      ]
+    },
+    {
+      title: "Read the fused decision",
+      sub: "Step 5 — the core's call",
+      kicker: "CONTEXT REASONING ENGINE",
+      stageTitle: "This is the only output that matters",
+      desc: "The core takes all three feeds and produces one judgment — not three separate alarms. This is the line to actually watch on the dashboard; everything above it is context for this.",
+      checklist: [
+        "A fused decision always cites which inputs drove it",
+        "Decisions are advisory — they describe a recommended response",
+        "If inputs conflict, the core favors the more cautious read"
+      ],
+      visual: [
+        { label:"Inputs weighed", val:"3 / 3", warn:false },
+        { label:"Confidence", val:"78%", warn:false },
+        { label:"Decision", val:"ADVISE SLOWDOWN", warn:true },
+      ]
+    },
+    {
+      title: "Know the limits",
+      sub: "Step 6 — safety disclaimer",
+      kicker: "BEFORE YOU RELY ON IT",
+      stageTitle: "What VIGYAAN is — and isn't",
+      desc: "This dashboard is a research and simulation environment. It is not certified for use in a live vehicle, and nothing it shows should be treated as a safety-critical instruction.",
+      checklist: [
+        "All OBD-II data shown is simulated, not read from real hardware",
+        "Outputs are advisory only — a human driver stays responsible",
+        "Do not use this dashboard for real-world driving decisions"
+      ],
+      visual: [
+        { label:"Mode", val:"SIMULATION", warn:false },
+        { label:"Certification", val:"NOT CERTIFIED", warn:true },
+        { label:"Use case", val:"RESEARCH / DEMO", warn:false },
+      ],
+      safety: true
+    }
+  ];
+
+  let current = 0;
+  const rail = document.getElementById('stepRail');
+  const stage = document.getElementById('stepStage');
+
+  function renderRail(){
+    rail.innerHTML = steps.map((s, i) => `
+      <button class="step-btn ${i === current ? 'active' : ''} ${s.safety ? 'safety-step' : ''}" data-i="${i}">
+        <span class="step-num-badge mono">${s.safety ? '!' : String(i+1).padStart(2,'0')}</span>
+        <span>
+          <span class="step-btn-title">${s.title}</span>
+          <span class="step-btn-sub mono">${s.sub}</span>
+        </span>
+      </button>
+    `).join('');
+    rail.querySelectorAll('.step-btn').forEach(btn => {
+      btn.addEventListener('click', () => { current = parseInt(btn.dataset.i); render(); });
+    });
+  }
+
+  function renderStage(){
+    const s = steps[current];
+    const progress = steps.map((_, i) => `
+      <div class="progress-seg ${s.safety && i === current ? 'safety' : ''} ${i <= current ? 'filled' : ''}"><span></span></div>
+    `).join('');
+
+    stage.innerHTML = `
+      <div class="progress-track">${progress}</div>
+      <div style="height:20px;"></div>
+      <div class="stage-kicker ${s.safety ? 'warn' : ''} mono">${s.kicker}</div>
+      <div class="stage-title display">${s.stageTitle}</div>
+      <div class="stage-desc">${s.desc}</div>
+      <ul class="checklist ${s.safety ? 'safety' : ''}">
+        ${s.checklist.map(c => `<li><span class="mark">›</span>${c}</li>`).join('')}
+      </ul>
+      <div class="stage-visual">
+        <div class="hud-title mono"><span>LIVE_PANEL // STEP ${current+1}</span><span>SIM</span></div>
+        ${s.visual.map(v => `
+          <div class="hud-row">
+            <span class="hud-label">${v.label}</span>
+            <span class="hud-val ${v.warn ? 'warn' : ''}">${v.val}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="stage-nav">
+        <button id="prevStep" ${current === 0 ? 'disabled' : ''}>← Back</button>
+        <button id="nextStep" ${current === steps.length - 1 ? 'disabled' : ''}>Next step →</button>
+      </div>
+    `;
+
+    document.getElementById('prevStep')?.addEventListener('click', () => { if(current > 0){ current--; render(); } });
+    document.getElementById('nextStep')?.addEventListener('click', () => { if(current < steps.length - 1){ current++; render(); } });
+  }
+
+  function render(){ renderRail(); renderStage(); }
+  render();
+</script>
+
+<section id="setup">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">// quick start</span>
+      <h2 class="section-title display">Get the core running locally.</h2>
+      <p class="section-sub">A minimal path to seeing the Context Reasoning Engine make its first fused decision.</p>
+    </div>
+
+    <div class="code-block">
+<span class="cmt"># 1. clone the project</span><br>
+git clone https://github.com/Bhuvi16-sys/VIGYAAN.git<br>
+cd VIGYAAN<br>
+<br>
+<span class="cmt"># 2. install dependencies</span><br>
+<span class="ln">$</span> pip install -r requirements.txt<br>
+<br>
+<span class="cmt"># 3. start the simulated feeds, then the core</span><br>
+<span class="ln">$</span> python run_simulation.py
+    </div>
+
+    <p style="margin-top:24px; font-size:0.86rem; color:var(--paper-faint);">
+      Contributing code? Keep module boundaries clean — driver, vehicle, and hazard signals stay self-contained; only the Context Reasoning Engine should fuse them. Open an issue before large changes.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>
+      <div class="brand" style="margin-bottom:8px;">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="#1f2c3d" stroke-width="1.5"/>
+          <path d="M13 24 L18 15 L22 21 L27 14" fill="none" stroke="#5ee6c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="14" r="2.2" fill="#5ee6c4"/>
+        </svg>
+        <span class="brand-name display" style="font-size:0.95rem;">VIGYAAN</span>
+      </div>
+      <p class="footer-tag mono">From reactive vehicles to context-aware intelligent mobility.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/Bhuvi16-sys/VIGYAAN" target="_blank">GitHub</a>
+      <a href="#guidelines">Guidelines</a>
+      <a href="#setup">Setup</a>
+    </div>
+  </div>
+</footer>
+
 </body>
 </html>
