@@ -8,17 +8,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink-900:#070b10;
-    --ink-800:#0d1420;
-    --ink-700:#141f2e;
-    --line:#1f2c3d;
-    --grid-line: rgba(143,255,196,0.06);
-    --signal:#5ee6c4;
-    --signal-dim:#2c6d5c;
-    --alert:#ff7a59;
-    --paper:#e9eef2;
-    --paper-dim:#8d9bab;
-    --paper-faint:#4b5868;
+    --ink-900:#06080e;
+    --ink-800:#0b111e;
+    --ink-700:#131c2d;
+    --line:#2e3d52; /* Brighter frosted line */
+    --grid-line: rgba(94,230,196,0.08);
+    --signal:#00f5c0; /* High contrast cyan-teal */
+    --signal-dim:#009e7c;
+    --alert:#ff6b4a;
+    --paper:#ffffff; /* High contrast white */
+    --paper-dim:#c8d4e3; /* Bright silver-gray (extremely readable) */
+    --paper-faint:#97a8bc; /* Bright medium-gray (clearly visible) */
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth;}
@@ -30,6 +30,63 @@
     overflow-x:hidden;
   }
   ::selection{ background:var(--signal); color:var(--ink-900); }
+
+  /* ---------- ANIMATIONS ---------- */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes pulseGlow {
+    0% {
+      box-shadow: 0 0 0 0 rgba(0, 245, 192, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 15px 6px rgba(0, 245, 192, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(0, 245, 192, 0);
+    }
+  }
+
+  /* Apply Animations to Hero Elements */
+  .hero-eyebrow, .full-form, h1.headline, .tagline, .hero-actions {
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-eyebrow { animation-delay: 0.1s; }
+  .full-form { animation-delay: 0.2s; }
+  h1.headline { animation-delay: 0.3s; }
+  .tagline { animation-delay: 0.4s; }
+  .hero-actions { animation-delay: 0.5s; }
+
+  /* Apply animations to HUD and Section Heads */
+  .hud {
+    animation: scaleIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 0.4s;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .hud:hover {
+    transform: translateY(-6px) scale(1.01);
+    border-color: var(--signal);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 245, 192, 0.1);
+  }
 
   .display{ font-family:'Space Grotesk', sans-serif; }
   .mono{ font-family:'JetBrains Mono', monospace; }
@@ -67,9 +124,10 @@
   .nav-cta{
     font-size:0.82rem; padding:9px 18px; border:1px solid var(--signal-dim);
     border-radius:3px; color:var(--signal); text-decoration:none;
-    transition: all .15s;
+    transition: all 0.3s ease;
+    animation: pulseGlow 3.5s infinite;
   }
-  .nav-cta:hover{ background:var(--signal); color:var(--ink-900); border-color:var(--signal); }
+  .nav-cta:hover{ background:var(--signal); color:var(--ink-900); border-color:var(--signal); box-shadow: 0 0 15px var(--signal); }
   @media (max-width:860px){ .nav-links{ display:none; } }
 
   /* ---------- HERO ---------- */
@@ -175,6 +233,7 @@
     display:grid; grid-template-columns: 90px 1fr 1.1fr; gap:36px;
     padding:38px 0; border-bottom:1px solid var(--line);
     align-items:start;
+    transition: background 0.3s ease, transform 0.3s ease;
   }
   @media (max-width:780px){ .feat-row{ grid-template-columns:1fr; gap:14px; } }
   .feat-id{
@@ -189,8 +248,15 @@
     display:block; font-size:0.82rem; font-weight:400; color:var(--paper-faint); margin-top:4px;
   }
   .feat-desc{ color:var(--paper-dim); font-size:0.97rem; }
-  .feat-row.core{ background:linear-gradient(90deg, rgba(94,230,196,0.04), transparent); }
+  .feat-row.core{ background:linear-gradient(90deg, rgba(0,245,192,0.04), transparent); }
   .feat-row.core .feat-name{ color:var(--signal); }
+  .feat-row:hover {
+    background: rgba(0, 245, 192, 0.02);
+    transform: translateX(6px);
+  }
+  .feat-row.core:hover {
+    background: linear-gradient(90deg, rgba(0, 245, 192, 0.06), transparent);
+  }
 
   /* ---------- ARCHITECTURE / SIGNATURE STRIP ---------- */
   .flow-strip{
@@ -203,9 +269,15 @@
     border:1px solid var(--line); border-radius:5px; padding:16px 10px;
     background:var(--ink-900); font-family:'JetBrains Mono', monospace; font-size:0.76rem;
     color:var(--paper-dim); margin-bottom:8px;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   }
   .flow-node.core .node-box{
-    border-color:var(--signal); color:var(--signal); background:rgba(94,230,196,0.06);
+    border-color:var(--signal); color:var(--signal); background:rgba(0,245,192,0.06);
+  }
+  .flow-node:hover .node-box {
+    transform: translateY(-4px);
+    border-color: var(--signal);
+    box-shadow: 0 6px 16px rgba(0, 245, 192, 0.15);
   }
   .flow-node .node-label{ font-size:0.72rem; color:var(--paper-faint); }
   .flow-arrow{ color:var(--paper-faint); font-size:1.1rem; flex-shrink:0; }
@@ -227,16 +299,16 @@
     border-bottom:1px solid var(--line); cursor:pointer;
     padding:20px 24px; display:flex; gap:16px; align-items:flex-start;
     font-family:'Inter', sans-serif; color:var(--paper-dim);
-    transition: background .15s, border-color .15s;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
     position:relative;
   }
   .step-btn:last-child{ border-bottom:none; }
-  .step-btn:hover{ background:rgba(94,230,196,0.04); }
+  .step-btn:hover{ background:rgba(0,245,192,0.03); }
   .step-btn::before{
     content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
     background:transparent; transition:background .15s;
   }
-  .step-btn.active{ background:rgba(94,230,196,0.06); color:var(--paper); }
+  .step-btn.active{ background:rgba(0,245,192,0.05); color:var(--paper); transform: scale(1.01); }
   .step-btn.active::before{ background:var(--signal); }
   .step-btn.safety-step.active::before{ background:var(--alert); }
 
