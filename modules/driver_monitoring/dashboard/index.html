@@ -12,9 +12,9 @@
     --ink-800:#0b111e;
     --ink-700:#131c2d;
     --line:#2e3d52; /* Brighter frosted line */
-    --grid-line: rgba(94,230,196,0.08);
-    --signal:#00f5c0; /* High contrast cyan-teal */
-    --signal-dim:#009e7c;
+    --grid-line: rgba(0, 212, 255, 0.08);
+    --signal:#00d4ff; /* Electric blue */
+    --signal-dim:#0077aa;
     --alert:#ff6b4a;
     --paper:#ffffff; /* High contrast white */
     --paper-dim:#c8d4e3; /* Bright silver-gray (extremely readable) */
@@ -141,13 +141,13 @@
   }
   .pulse-dot{
     width:6px; height:6px; border-radius:50%; background:var(--signal);
-    box-shadow:0 0 0 0 rgba(94,230,196,0.6);
+    box-shadow:0 0 0 0 rgba(0, 212, 255, 0.6);
     animation:pulse 2s infinite;
   }
   @keyframes pulse{
-    0%{ box-shadow:0 0 0 0 rgba(94,230,196,0.55); }
-    70%{ box-shadow:0 0 0 8px rgba(94,230,196,0); }
-    100%{ box-shadow:0 0 0 0 rgba(94,230,196,0); }
+    0%{ box-shadow:0 0 0 0 rgba(0, 212, 255, 0.55); }
+    70%{ box-shadow:0 0 0 8px rgba(0, 212, 255, 0); }
+    100%{ box-shadow:0 0 0 0 rgba(0, 212, 255, 0); }
   }
   .hero-grid{ display:grid; grid-template-columns: 1.15fr 0.85fr; gap:64px; align-items:center; }
   @media (max-width:920px){ .hero-grid{ grid-template-columns:1fr; } }
@@ -177,7 +177,7 @@
     font-size:0.92rem; padding:13px 26px; border-radius:3px; text-decoration:none;
     transition: transform .15s, box-shadow .15s;
   }
-  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 6px 20px rgba(94,230,196,0.22); }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,212,255,0.22); }
   .btn-secondary{
     border:1px solid var(--line); color:var(--paper);
     font-size:0.92rem; padding:13px 26px; border-radius:3px; text-decoration:none;
@@ -248,14 +248,14 @@
     display:block; font-size:0.82rem; font-weight:400; color:var(--paper-faint); margin-top:4px;
   }
   .feat-desc{ color:var(--paper-dim); font-size:0.97rem; }
-  .feat-row.core{ background:linear-gradient(90deg, rgba(0,245,192,0.04), transparent); }
+  .feat-row.core{ background:linear-gradient(90deg, rgba(0,212,255,0.04), transparent); }
   .feat-row.core .feat-name{ color:var(--signal); }
   .feat-row:hover {
-    background: rgba(0, 245, 192, 0.02);
+    background: rgba(0, 212, 255, 0.02);
     transform: translateX(6px);
   }
   .feat-row.core:hover {
-    background: linear-gradient(90deg, rgba(0, 245, 192, 0.06), transparent);
+    background: linear-gradient(90deg, rgba(0, 212, 255, 0.06), transparent);
   }
 
   /* ---------- ARCHITECTURE / SIGNATURE STRIP ---------- */
@@ -272,12 +272,12 @@
     transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   }
   .flow-node.core .node-box{
-    border-color:var(--signal); color:var(--signal); background:rgba(0,245,192,0.06);
+    border-color:var(--signal); color:var(--signal); background:rgba(0,212,255,0.06);
   }
   .flow-node:hover .node-box {
     transform: translateY(-4px);
     border-color: var(--signal);
-    box-shadow: 0 6px 16px rgba(0, 245, 192, 0.15);
+    box-shadow: 0 6px 16px rgba(0, 212, 255, 0.15);
   }
   .flow-node .node-label{ font-size:0.72rem; color:var(--paper-faint); }
   .flow-arrow{ color:var(--paper-faint); font-size:1.1rem; flex-shrink:0; }
@@ -303,12 +303,12 @@
     position:relative;
   }
   .step-btn:last-child{ border-bottom:none; }
-  .step-btn:hover{ background:rgba(0,245,192,0.03); }
+  .step-btn:hover{ background:rgba(0,212,255,0.03); }
   .step-btn::before{
     content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
     background:transparent; transition:background .15s;
   }
-  .step-btn.active{ background:rgba(0,245,192,0.05); color:var(--paper); transform: scale(1.01); }
+  .step-btn.active{ background:rgba(0,212,255,0.05); color:var(--paper); transform: scale(1.01); }
   .step-btn.active::before{ background:var(--signal); }
   .step-btn.safety-step.active::before{ background:var(--alert); }
 
@@ -409,12 +409,13 @@
 </nav>
 
 <header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="hero-logo-wrapper" style="margin-bottom: 24px;">
-        <img src="logo.png" alt="VIGYAAN Emblem" style="height: 110px; width: auto; object-fit: contain; filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.45));">
-      </div>
-      <span class="hero-eyebrow"><span class="pulse-dot"></span> CONTEXT ENGINE — LIVE REASONING DEMO</span>
+  <div class="wrap">
+    <div class="hero-logo-wrapper" style="text-align: center; margin-bottom: 40px;">
+      <img src="logo.png" alt="VIGYAAN Emblem" style="height: 130px; width: auto; object-fit: contain; filter: drop-shadow(0 0 25px rgba(0, 212, 255, 0.5));">
+    </div>
+    <div class="hero-grid">
+      <div>
+        <span class="hero-eyebrow"><span class="pulse-dot"></span> CONTEXT ENGINE — LIVE REASONING DEMO</span>
       <div class="full-form mono">
         <b>V</b>ehicle <b>I</b>ntelligence <b>G</b>rid for <b>Y</b>ielding <b>A</b>daptive <b>A</b>utonomous <b>N</b>avigation
       </div>

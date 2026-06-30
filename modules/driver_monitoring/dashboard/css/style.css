@@ -11,8 +11,8 @@
   /* Status Colors */
   --accent-cyan: #00d4ff; /* Match logo bright electric cyan */
   --accent-cyan-glow: rgba(0, 212, 255, 0.45);
-  --accent-green: #00ffb4;
-  --accent-green-glow: rgba(0, 255, 180, 0.25);
+  --accent-green: #38bdf8; /* Swapped to bright sky blue */
+  --accent-green-glow: rgba(56, 189, 248, 0.25);
   --accent-yellow: #ffa600;
   --accent-yellow-glow: rgba(255, 166, 0, 0.25);
   --accent-red: #ff1c5c;
