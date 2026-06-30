@@ -1,22 +1,22 @@
 /* ── VIGYAAN Driver Console Styling ───────────────────────────────────────── */
 
 :root {
-  --bg-gradient: radial-gradient(circle at 50% 50%, #0c0f1d 0%, #05070a 100%);
-  --panel-bg: rgba(17, 24, 39, 0.45);
-  --panel-border: rgba(255, 255, 255, 0.06);
-  --text-primary: #f3f4f6;
-  --text-secondary: #9ca3af;
-  --text-muted: #4b5563;
+  --bg-gradient: radial-gradient(circle at 50% 50%, #07152a 0%, #02050b 100%);
+  --panel-bg: rgba(6, 15, 30, 0.58);
+  --panel-border: rgba(0, 212, 255, 0.1); /* Subtle cyan frosted border */
+  --text-primary: #ffffff;
+  --text-secondary: #c0cbdb; /* Higher legibility silver-gray */
+  --text-muted: #5e6f85;
   
   /* Status Colors */
-  --accent-cyan: #00e5ff;
-  --accent-cyan-glow: rgba(0, 229, 255, 0.3);
-  --accent-green: #00ff87;
-  --accent-green-glow: rgba(0, 255, 135, 0.2);
-  --accent-yellow: #ffb300;
-  --accent-yellow-glow: rgba(255, 179, 0, 0.2);
-  --accent-red: #ff0055;
-  --accent-red-glow: rgba(255, 0, 85, 0.4);
+  --accent-cyan: #00d4ff; /* Match logo bright electric cyan */
+  --accent-cyan-glow: rgba(0, 212, 255, 0.45);
+  --accent-green: #00ffb4;
+  --accent-green-glow: rgba(0, 255, 180, 0.25);
+  --accent-yellow: #ffa600;
+  --accent-yellow-glow: rgba(255, 166, 0, 0.25);
+  --accent-red: #ff1c5c;
+  --accent-red-glow: rgba(255, 28, 92, 0.45);
 
   --font-sans: 'Outfit', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -42,17 +42,18 @@ body {
 /* Glassmorphism Panel Template */
 .glass-panel {
   background: var(--panel-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   padding: 20px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-panel:hover {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 212, 255, 0.28);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 212, 255, 0.15);
 }
 
 /* Application Layout */
