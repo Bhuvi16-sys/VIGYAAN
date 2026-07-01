@@ -86,7 +86,12 @@ class CameraProcessor:
             return self._latest_frame
 
     def _loop(self):
-        cap = cv2.VideoCapture(self.camera_index)
+        # Use DirectShow on Windows (CAP_DSHOW) to prevent driver hangs and enable quick startup
+        if os.name == 'nt':
+            cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+        else:
+            cap = cv2.VideoCapture(self.camera_index)
+
         if not cap.isOpened():
             print(f"[CameraProcessor] ERROR: Cannot open camera {self.camera_index}.")
             self._running = False
