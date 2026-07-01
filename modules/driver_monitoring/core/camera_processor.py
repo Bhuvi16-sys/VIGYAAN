@@ -87,10 +87,22 @@ class CameraProcessor:
 
     def _loop(self):
         cap = cv2.VideoCapture(self.camera_index)
+        is_video_file = False
         if not cap.isOpened():
-            print(f"[CameraProcessor] ERROR: Cannot open camera {self.camera_index}.")
-            self._running = False
-            return
+            print(f"[CameraProcessor] Camera {self.camera_index} not found. Attempting to fall back to demo_driver.mp4...")
+            core_dir = os.path.dirname(os.path.abspath(__file__))
+            demo_video_path = os.path.join(core_dir, "demo_driver.mp4")
+            if not os.path.exists(demo_video_path):
+                # Try project root
+                demo_video_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(core_dir))), "demo_driver.mp4")
+            
+            cap = cv2.VideoCapture(demo_video_path)
+            if not cap.isOpened():
+                print(f"[CameraProcessor] ERROR: Cannot open camera {self.camera_index} or demo video.")
+                self._running = False
+                return
+            is_video_file = True
+            print(f"[CameraProcessor] Success: Running in demo video mode using {demo_video_path}")
 
         frame_interval = 1.0 / self.target_fps
 
@@ -98,6 +110,10 @@ class CameraProcessor:
             t0 = time.time()
             ret, frame = cap.read()
             if not ret:
+                if is_video_file:
+                    # Loop video frame back to start
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    continue
                 time.sleep(0.01)
                 continue
 
