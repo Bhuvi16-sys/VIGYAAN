@@ -34,6 +34,7 @@ function initVideoStream() {
 
 // Initialize
 document.addEventListener("DOMContentLoaded", () => {
+    initAuth();
     initVideoStream();
     startPolling();
 });
@@ -149,12 +150,42 @@ function updateOBDUI(data) {
                           : data.scenario === "degraded" ? "var(--accent-yellow)"
                           : "var(--accent-green)";
 
+    // Apply vehicle-specific modifications for Odometer & Health parameters
+    let odoValue = data.telemetry.odometer_km;
+    let engineType = "Petrol";
+    let modelYear = "N/A";
+    let brakeHealth = data.health.brake;
+
+    if (vehicleProfile) {
+        // 1. Dynamic Odometer offset
+        odoValue = Math.round((vehicleProfile.odometer || 45000) + data.telemetry.trip_km);
+        
+        // 2. Engine & Fuel Type
+        engineType = vehicleProfile.fuel || "Petrol";
+        
+        // 3. Model Year
+        modelYear = vehicleProfile.year || "N/A";
+
+        // 4. Custom prediction updates based on Year (Older vehicles deterioration)
+        if (typeof vehicleProfile.year === 'number' && vehicleProfile.year < 2018) {
+            const yearDiff = 2018 - vehicleProfile.year;
+            // Deduct up to 15% from brake health depending on age
+            const brakeDeduction = Math.min(15, yearDiff * 1.5);
+            brakeHealth = Math.max(0, Math.round(brakeHealth - brakeDeduction));
+        }
+    }
+
     document.getElementById("obd-speed").textContent   = Math.round(data.obd.speed_kmh);
     document.getElementById("obd-rpm").textContent     = data.obd.rpm;
     document.getElementById("obd-battery").textContent = data.obd.battery_voltage.toFixed(2);
     document.getElementById("obd-coolant").textContent = Math.round(data.obd.coolant_temp_c);
-    document.getElementById("obd-brakes").textContent  = data.health.brake;
+    
+    // Render predictions
+    document.getElementById("obd-brakes").textContent  = brakeHealth;
     document.getElementById("obd-tires").textContent   = data.health.tire;
+    document.getElementById("obd-odometer").textContent = odoValue;
+    document.getElementById("obd-engine-type").textContent = engineType;
+    document.getElementById("obd-model-year").textContent = modelYear;
 
     updateHazardUI(data.scenario);
 }
@@ -228,7 +259,7 @@ function resetDriverUI() {
 function resetOBDUI() {
     document.getElementById("obd-scenario-lbl").textContent = "SCENARIO: OFFLINE";
     document.getElementById("obd-scenario-lbl").style.color = "var(--text-muted)";
-    ["obd-speed","obd-rpm","obd-battery","obd-coolant","obd-brakes","obd-tires"]
+    ["obd-speed","obd-rpm","obd-battery","obd-coolant","obd-brakes","obd-tires","obd-odometer","obd-engine-type","obd-model-year"]
         .forEach(id => { document.getElementById(id).textContent = "--"; });
     updateHazardUI("normal");
 }
@@ -311,5 +342,80 @@ function playBeep(frequency, duration) {
         osc.stop(audioContext.currentTime + duration);
     } catch (e) {
         console.warn("Audio playback error:", e);
+    }
+}
+
+// ── Firebase Auth & Vehicle Profile Client-Side Integration ───────────────────
+let vehicleProfile = null;
+
+function initAuth() {
+    if (typeof auth !== 'undefined') {
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById("user-email-display").textContent = user.email;
+                fetchVehicleProfileFirestore(user.uid);
+            } else {
+                checkLocalStorageProfile();
+            }
+        });
+    } else {
+        checkLocalStorageProfile();
+    }
+}
+
+function checkLocalStorageProfile() {
+    const localProfile = localStorage.getItem('vigyaan_vehicle_profile');
+    if (localProfile) {
+        vehicleProfile = JSON.parse(localProfile);
+        updateProfileUI(vehicleProfile.make, "Guest User", vehicleProfile.year);
+    } else {
+        window.location.href = '/index.html';
+    }
+}
+
+function fetchVehicleProfileFirestore(uid) {
+    if (typeof db !== 'undefined') {
+        db.collection("users").doc(uid).collection("vehicle").doc("info").get()
+            .then((doc) => {
+                if (doc.exists) {
+                    vehicleProfile = doc.data();
+                    updateProfileUI(vehicleProfile.make, null, vehicleProfile.year);
+                } else {
+                    checkLocalStorageProfile();
+                }
+            })
+            .catch((err) => {
+                console.error("Firestore read error:", err);
+                checkLocalStorageProfile();
+            });
+    } else {
+        checkLocalStorageProfile();
+    }
+}
+
+function updateProfileUI(make, email, year) {
+    const emailDisplay = document.getElementById("user-email-display");
+    const vehDisplay = document.getElementById("user-vehicle-display");
+    
+    if (email && emailDisplay) {
+        emailDisplay.textContent = email;
+    }
+    if (vehDisplay) {
+        vehDisplay.textContent = `${make} (${year})`;
+    }
+}
+
+function handleSignOut() {
+    localStorage.removeItem('vigyaan_vehicle_profile');
+    if (typeof auth !== 'undefined') {
+        auth.signOut()
+            .then(() => {
+                window.location.href = '/index.html';
+            })
+            .catch((err) => {
+                window.location.href = '/index.html';
+            });
+    } else {
+        window.location.href = '/index.html';
     }
 }

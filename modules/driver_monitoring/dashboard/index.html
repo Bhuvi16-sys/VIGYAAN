@@ -386,6 +386,169 @@
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; }
   }
+
+  /* ---------- AUTH MODAL ---------- */
+  .auth-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(3, 7, 14, 0.85);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeInUp 0.3s ease;
+  }
+  .auth-modal-content {
+    background: rgba(11, 18, 30, 0.9);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 440px;
+    padding: 32px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 212, 255, 0.08);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .auth-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: var(--paper-faint);
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .auth-modal-close:hover {
+    color: var(--signal);
+  }
+  .auth-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .auth-tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--paper-faint);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  .auth-tab-btn.active {
+    color: var(--signal);
+    border-bottom-color: var(--signal);
+  }
+  .input-group {
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .input-group label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--paper-dim);
+  }
+  .input-group input, .input-group select {
+    background: rgba(6, 10, 18, 0.8);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 14px;
+    color: var(--paper);
+    font-size: 0.92rem;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--signal);
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.2);
+  }
+  .auth-btn {
+    width: 100%;
+    background: var(--signal);
+    color: var(--ink-900);
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .auth-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.35);
+  }
+  .auth-btn.btn-back {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--paper);
+  }
+  .auth-btn.btn-back:hover {
+    border-color: var(--paper-dim);
+    box-shadow: none;
+    transform: none;
+  }
+  .step-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .step-header {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    color: var(--paper-faint);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .auth-error-area {
+    background: rgba(255, 28, 92, 0.1);
+    border: 1px solid var(--alert);
+    color: var(--alert);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 0.84rem;
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+  .guest-bypass-area {
+    text-align: center;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .divider-text {
+    font-size: 0.78rem;
+    color: var(--paper-faint);
+    position: relative;
+  }
+  .guest-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--paper-faint);
+    font-size: 0.8rem;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .guest-btn:hover {
+    border-color: var(--paper-dim);
+    color: var(--paper);
+  }
 </style>
 </head>
 <body>
@@ -708,5 +871,249 @@
   </div>
 </footer>
 
+  <!-- Firebase App and Auth Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+
+  <!-- Authentication & Vehicle Setup Modal -->
+  <div id="auth-modal" class="auth-modal-overlay" style="display: none;">
+    <div class="auth-modal-content">
+      <button class="auth-modal-close" onclick="closeAuthModal()">&times;</button>
+      
+      <!-- Tab Headers -->
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab-btn active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tab-signup" class="auth-tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+      
+      <!-- Error Message Area -->
+      <div id="auth-error-msg" class="auth-error-area" style="display: none;"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="name@domain.com">
+        </div>
+        <div class="input-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="auth-btn">Sign In</button>
+      </form>
+
+      <!-- Sign Up Form (Multi-step) -->
+      <form id="signup-form" onsubmit="handleSignup(event)" style="display: none;">
+        <!-- Step 1: Account Info -->
+        <div id="signup-step-1">
+          <h4 class="step-header">Step 1: Create Account</h4>
+          <div class="input-group">
+            <label for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" required placeholder="name@domain.com">
+          </div>
+          <div class="input-group">
+            <label for="signup-password">Password</label>
+            <input type="password" id="signup-password" required placeholder="••••••••">
+          </div>
+          <button type="button" class="auth-btn" onclick="goToSignupStep(2)">Next: Vehicle Profile</button>
+        </div>
+
+        <!-- Step 2: Vehicle Details -->
+        <div id="signup-step-2" style="display: none;">
+          <h4 class="step-header">Step 2: Vehicle Details</h4>
+          <div class="input-group">
+            <label for="veh-make">Make & Model</label>
+            <input type="text" id="veh-make" required placeholder="e.g. Ford Mustang">
+          </div>
+          <div class="input-group">
+            <label for="veh-year">Manufacture Year</label>
+            <input type="number" id="veh-year" required placeholder="e.g. 2021" min="1990" max="2027">
+          </div>
+          <div class="input-group">
+            <label for="veh-fuel">Engine / Fuel Type</label>
+            <select id="veh-fuel" required>
+              <option value="Petrol">Petrol / Gasoline</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electric">Electric (EV)</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="veh-odometer">Current Mileage (km)</label>
+            <input type="number" id="veh-odometer" required placeholder="e.g. 45000">
+          </div>
+          <div class="step-actions">
+            <button type="button" class="auth-btn btn-back" onclick="goToSignupStep(1)">← Back</button>
+            <button type="submit" class="auth-btn">Register & Start Demo</button>
+          </div>
+        </div>
+      </form>
+      
+      <!-- Guest Bypass option -->
+      <div class="guest-bypass-area">
+        <span class="divider-text">or</span>
+        <button class="guest-btn" onclick="bypassAuthentication()">Continue as Guest (Simulated Profile)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Auth functions
+    function openAuthModal() {
+      document.getElementById('auth-modal').style.display = 'flex';
+      switchAuthTab('login');
+      clearErrors();
+    }
+    
+    function closeAuthModal() {
+      document.getElementById('auth-modal').style.display = 'none';
+    }
+    
+    function clearErrors() {
+      const errorArea = document.getElementById('auth-error-msg');
+      errorArea.textContent = '';
+      errorArea.style.display = 'none';
+    }
+    
+    function showError(msg) {
+      const errorArea = document.getElementById('auth-error-msg');
+      errorArea.textContent = msg;
+      errorArea.style.display = 'block';
+    }
+
+    function switchAuthTab(tab) {
+      clearErrors();
+      if (tab === 'login') {
+        document.getElementById('tab-login').classList.add('active');
+        document.getElementById('tab-signup').classList.remove('active');
+        document.getElementById('login-form').style.display = 'block';
+        document.getElementById('signup-form').style.display = 'none';
+      } else {
+        document.getElementById('tab-login').classList.remove('active');
+        document.getElementById('tab-signup').classList.add('active');
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('signup-form').style.display = 'block';
+        goToSignupStep(1);
+      }
+    }
+
+    function goToSignupStep(step) {
+      if (step === 1) {
+        document.getElementById('signup-step-1').style.display = 'block';
+        document.getElementById('signup-step-2').style.display = 'none';
+      } else {
+        // Validate step 1 fields first
+        const email = document.getElementById('signup-email').value;
+        const password = document.getElementById('signup-password').value;
+        if (!email || !password) {
+          showError("Please fill out your Email and Password first.");
+          return;
+        }
+        if (password.length < 6) {
+          showError("Password must be at least 6 characters.");
+          return;
+        }
+        clearErrors();
+        document.getElementById('signup-step-1').style.display = 'none';
+        document.getElementById('signup-step-2').style.display = 'block';
+      }
+    }
+
+    // Handle Login
+    function handleLogin(e) {
+      e.preventDefault();
+      clearErrors();
+      
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      
+      if (typeof auth === 'undefined') {
+        // Local simulated bypass fallback if Firebase credentials are blank
+        bypassAuthentication();
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          // Logged in
+          window.location.href = '/dashboard.html';
+        })
+        .catch((error) => {
+          showError(error.message);
+        });
+    }
+
+    // Handle Signup
+    function handleSignup(e) {
+      e.preventDefault();
+      clearErrors();
+      
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      
+      const make = document.getElementById('veh-make').value;
+      const year = parseInt(document.getElementById('veh-year').value);
+      const fuel = document.getElementById('veh-fuel').value;
+      const odometer = parseFloat(document.getElementById('veh-odometer').value);
+
+      if (typeof auth === 'undefined' || typeof db === 'undefined') {
+        // Fallback mock session storage
+        saveLocalProfile(make, year, fuel, odometer);
+        window.location.href = '/dashboard.html';
+        return;
+      }
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          // Store vehicle profile in Firestore
+          return db.collection("users").doc(user.uid).collection("vehicle").doc("info").set({
+            make: make,
+            model: make, // save under both for robustness
+            year: year,
+            fuel: fuel,
+            odometer: odometer
+          });
+        })
+        .then(() => {
+          window.location.href = '/dashboard.html';
+        })
+        .catch((error) => {
+          showError(error.message);
+        });
+    }
+
+    function saveLocalProfile(make, year, fuel, odometer) {
+      const profile = { make, model: make, year, fuel, odometer, isGuest: true };
+      localStorage.setItem('vigyaan_vehicle_profile', JSON.stringify(profile));
+    }
+
+    function bypassAuthentication() {
+      saveLocalProfile("Tesla Model 3 (Guest)", 2023, "Electric", 12500);
+      window.location.href = '/dashboard.html';
+    }
+
+    // Check if user is logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      // Override the default href on the demo and get started CTA buttons
+      const ctas = document.querySelectorAll('a[href="/dashboard.html"]');
+      ctas.forEach(cta => {
+        cta.addEventListener('click', (e) => {
+          e.preventDefault();
+          
+          // Check if already authenticated via Firebase or LocalStorage
+          if (typeof auth !== 'undefined' && auth.currentUser) {
+            window.location.href = '/dashboard.html';
+          } else if (localStorage.getItem('vigyaan_vehicle_profile')) {
+            window.location.href = '/dashboard.html';
+          } else {
+            openAuthModal();
+          }
+        });
+      });
+    });
+  </script>
 </body>
 </html>
