@@ -12,8 +12,8 @@ def main():
     root_dir = os.path.dirname(os.path.abspath(__file__))
     venv_python = os.path.join(root_dir, "venv", "Scripts", "python.exe")
     if not os.path.exists(venv_python):
-        # Fallback to system python if venv isn't in root
-        venv_python = "python"
+        # Fallback to the same interpreter that launched this script
+        venv_python = sys.executable
 
     print("\n╔══════════════════════════════════════════════════════╗")
     print("║            VIGYAAN — Service Orchestrator            ║")
