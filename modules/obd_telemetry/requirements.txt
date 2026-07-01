@@ -1,0 +1,12 @@
+# VIGYAAN — OBD-II Telemetry Module
+# Module-specific dependencies only.
+# The parent repository (driver_monitoring, road_hazard, etc.) has its own
+# requirements.  This file is used when running obd_telemetry in isolation.
+
+flask>=3.0.0
+flask-cors>=4.0.0
+python-dotenv>=1.0.0    # env-var config via .env file (optional but recommended)
+
+# ── Real OBD-II hardware (optional) ──────────────────────────────────────────
+# Uncomment when connecting a real ELM327 adapter:
+# obd>=0.7.1
