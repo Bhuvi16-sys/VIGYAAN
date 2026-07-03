@@ -1,0 +1,128 @@
+{
+  "_README": "VIGYAAN Context Reasoning Engine - Shared Input Contract. This is a PLACEHOLDER based on reasonable defaults from the project doc. Update field names/ranges once teammates confirm their actual output specs. Each module should publish its data in this shape every cycle.",
+
+  "fatigue_module": {
+    "_owner": "Bhuvi",
+    "_update_frequency_hint": "every 1-2 seconds (camera frame sampled, not raw frame rate)",
+    "fields": {
+      "fatigue_score": {
+        "type": "number",
+        "range": [0, 100],
+        "description": "0 = fully alert, 100 = severely fatigued. Composite score."
+      },
+      "eye_closure_detected": {
+        "type": "boolean",
+        "description": "True if eyes closed beyond a threshold duration"
+      },
+      "yawn_count_last_minute": {
+        "type": "integer",
+        "description": "Rolling count of detected yawns"
+      },
+      "face_detected": {
+        "type": "boolean",
+        "description": "False if driver's face not visible (e.g., looked away, camera blocked) - lets engine know data is unreliable"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "ISO 8601",
+        "description": "When this reading was generated"
+      }
+    }
+  },
+
+  "distraction_module": {
+    "_owner": "TBD",
+    "_update_frequency_hint": "every 1-2 seconds",
+    "fields": {
+      "distraction_score": {
+        "type": "number",
+        "range": [0, 100],
+        "description": "0 = fully attentive, 100 = highly distracted"
+      },
+      "looking_away_from_road": {
+        "type": "boolean"
+      },
+      "phone_usage_detected": {
+        "type": "boolean"
+      },
+      "head_pose_deviation_deg": {
+        "type": "number",
+        "description": "Degrees off from facing forward, optional if model provides it"
+      },
+      "confidence": {
+        "type": "number",
+        "range": [0, 1],
+        "description": "Model's confidence in this reading"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "ISO 8601"
+      }
+    }
+  },
+
+  "obd_module": {
+    "_owner": "TBD",
+    "_update_frequency_hint": "every 2-5 seconds (slower-changing signals)",
+    "fields": {
+      "speed_kmh": { "type": "number" },
+      "rpm": { "type": "number" },
+      "engine_load_pct": { "type": "number", "range": [0, 100] },
+      "coolant_temp_c": { "type": "number" },
+      "battery_voltage": { "type": "number" },
+      "battery_health_pct": { "type": "number", "range": [0, 100] },
+      "brake_wear_pct": {
+        "type": "number",
+        "range": [0, 100],
+        "description": "Higher = more worn / less healthy"
+      },
+      "fuel_level_pct": { "type": "number", "range": [0, 100] },
+      "dtc_codes": {
+        "type": "array",
+        "description": "List of active Diagnostic Trouble Codes, empty array if none"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "ISO 8601"
+      }
+    }
+  },
+
+  "road_hazard_module": {
+    "_owner": "TBD",
+    "_update_frequency_hint": "event-based (fires when a hazard is detected) + periodic 'all clear' heartbeat",
+    "fields": {
+      "hazard_detected": {
+        "type": "boolean"
+      },
+      "hazard_type": {
+        "type": "string",
+        "enum": ["none", "pothole", "wet_road", "obstacle", "pedestrian", "sharp_curve", "low_visibility", "wildlife"],
+        "description": "Confirm exact enum values with teammate"
+      },
+      "severity": {
+        "type": "number",
+        "range": [0, 100]
+      },
+      "distance_m": {
+        "type": "number",
+        "description": "Estimated distance to hazard in meters, null/omit if not applicable (e.g., wet_road may be ambient, not point-based)"
+      },
+      "confidence": {
+        "type": "number",
+        "range": [0, 1]
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "ISO 8601"
+      }
+    }
+  },
+
+  "_notes_for_team": [
+    "1. Every module should timestamp its own readings (ISO 8601) so the engine can detect stale/missing data.",
+    "2. If a module has no new data this cycle, it's fine to omit the field or resend the last known value - confirm which behavior with the engine owner.",
+    "3. Scores should be normalized to 0-100 wherever possible so the fusion logic can compare across modules consistently.",
+    "4. Update the '_owner' and ranges/enums above once each teammate confirms their actual spec - this file is the single source of truth, keep it updated."
+  ]
+}
