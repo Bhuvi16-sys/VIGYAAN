@@ -1,0 +1,19 @@
+# Computer Vision
+opencv-python==4.10.0.84
+ultralytics==8.3.0
+numpy==1.26.4
+
+# API
+fastapi==0.115.0
+uvicorn==0.30.6
+pydantic==2.9.2
+
+# Utilities
+python-multipart==0.0.9
+PyYAML==6.0.2
+
+# Optional Tracking
+supervision==0.24.0
+
+# Logging & Progress
+tqdm==4.66.5
