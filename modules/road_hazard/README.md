@@ -1,141 +1,218 @@
-# 🚗 VIGYAAN – Road Hazard Detection Service
+# VIGYAAN – Road Hazard Detection Service
 
-An Edge AI perception module developed for the VIGYAAN hackathon project.
+## Overview
 
-This module detects road hazards using Computer Vision and exposes structured hazard information through a FastAPI service for downstream Context Reasoning.
+The Road Hazard Detection Service is an independent Edge AI perception module developed as part of the **VIGYAAN (Vehicle Intelligence Grid for Yielding Adaptive Autonomous Navigation)** project.
+
+The service continuously analyzes frames from a front-facing camera using Computer Vision models and exposes structured hazard information through a REST API. The detected hazards are consumed by the Context Reasoning Engine, which combines them with driver state, vehicle health, GPS, and other sensor inputs to generate intelligent driving insights.
 
 ---
 
 ## Features
 
-- Real-time road hazard detection
-- Dual YOLO architecture
+- Real-time road scene analysis
+- Dual YOLO-based detection pipeline
 - Vehicle detection
 - Pedestrian detection
 - Animal detection
-- Road damage detection
+- Road damage (potholes/cracks) detection
 - Distance estimation
-- Severity estimation
-- FastAPI REST API
-- Structured JSON output
-- OpenCV visualization dashboard
+- Hazard severity estimation
+- REST API for Context Reasoning Engine integration
+- Live webcam visualization for testing
 
 ---
 
 ## System Architecture
 
-Front Camera
-        │
-        ▼
-Frame Acquisition
-        │
-        ▼
-Dual YOLO Detection
-├── COCO Model
-└── Custom Road Damage Model
-        │
-        ▼
-Detection Fusion
-        │
-        ▼
-Risk Engine
-        │
-        ▼
-FastAPI API
-        │
-        ▼
-Context Reasoning Engine
+```
+                Front Camera
+                      │
+                      ▼
+        Road Hazard Detection Service
+                      │
+        ┌─────────────┴─────────────┐
+        ▼                           ▼
+   COCO YOLOv8             Custom Road Damage YOLO
+        │                           │
+        └─────────────┬─────────────┘
+                      ▼
+              Hazard Fusion
+                      ▼
+               Risk Engine
+                      ▼
+             Structured JSON
+                      ▼
+       Context Reasoning Engine
+```
 
 ---
 
-## Tech Stack
+## Detected Hazards
 
-Python 3.11
+### Vehicles
 
-Ultralytics YOLOv8
+- Car
+- Truck
+- Bus
+- Motorcycle
+- Bicycle
 
-OpenCV
+### Vulnerable Road Users
 
-FastAPI
+- Pedestrian
 
-NumPy
+### Animals
 
-Pydantic
+- Dog
+- Cat
+- Cow
+- Horse
+- Sheep
+- Bird
+
+### Road Damage
+
+- Pothole
+- Longitudinal Crack
+- Crocodile Crack
 
 ---
 
 ## Folder Structure
 
-road-hazard-detection/
+```
+road_hazard/
 
-app.py
-
-src/
-
-model/
-
-data/
-
-docs/
+├── api/
+│   └── server.py
+│
+├── core/
+│   ├── camera.py
+│   ├── config.py
+│   ├── detector.py
+│   ├── risk_engine.py
+│   ├── schemas.py
+│   ├── services.py
+│   └── utils.py
+│
+├── model/
+│   ├── yolov8n.pt
+│   └── best.pt
+│
+├── tests/
+│
+├── data/
+│
+├── docs/
+│
+├── run.py
+├── requirements.txt
+└── README.md
+```
 
 ---
 
 ## Installation
 
+Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate
+
+Windows
+
+```bash
+.venv\Scripts\activate
+```
+
+Linux/Mac
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies
+
+```bash
 pip install -r requirements.txt
-
----
-
-## Run Dashboard
-
-python app.py
-
----
-
-## Run API
-
-uvicorn src.api:app --reload
-
----
-
-## API Endpoint
-
-POST /detect
-
-Returns
-
-- Hazard Type
-- Confidence
-- Distance
-- Severity
-- Bounding Box
-
----
-
-## Example Response
-
-```json
-{
-  "module": "Road Hazard Detection",
-  "status": "success",
-  "hazard_count": 3,
-  "hazards": [
-    {
-      "type": "Road Damage",
-      "confidence": 0.91,
-      "distance": 6.2,
-      "severity": "High"
-    }
-  ]
-}
 ```
 
 ---
 
-## Future Improvements
+## Running the API
 
-- ByteTrack Integration
-- TensorRT Optimization
-- Multi-camera Support
-- Depth Estimation
-- Edge Deployment (Jetson Orin Nano)
+```bash
+uvicorn api.server:app --reload
+```
+
+Swagger UI
+
+```
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## Running Live Webcam Demo
+
+```bash
+python run.py
+```
+
+---
+
+## API
+
+### GET /detect
+
+Returns the latest hazards detected from the live webcam stream.
+
+### POST /detect
+
+Accepts an uploaded image and returns hazard detection results.
+
+---
+
+## Technology Stack
+
+- Python
+- FastAPI
+- OpenCV
+- Ultralytics YOLOv8
+- Pydantic
+- NumPy
+
+---
+
+## Output
+
+The service returns structured hazard information including:
+
+- Hazard category
+- Specific object type
+- Detection confidence
+- Estimated distance
+- Hazard severity
+- Bounding box coordinates
+
+---
+
+## Integration
+
+This module is designed to integrate with the Context Reasoning Engine through REST APIs.
+
+The module **does not** perform driving decisions or overall risk assessment.
+
+Its responsibility ends at hazard perception and reporting.
+
+---
+
+## Authors
+
+VIGYAAN Hackathon Team
+
+Road Hazard Detection Module
