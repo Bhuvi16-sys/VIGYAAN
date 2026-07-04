@@ -18,9 +18,9 @@ def main():
     print("\n╔══════════════════════════════════════════════════════╗")
     print("║            VIGYAAN — Service Orchestrator            ║")
     print("╠══════════════════════════════════════════════════════╣")
-    print("║  Launching:                                          ║")
     print("║    1. Driver Monitoring (Port 5001)                  ║")
     print("║    2. OBD-II Telemetry (Port 5002)                   ║")
+    print("║    3. Road Hazard Detection (Port 5003)              ║")
     print("╠══════════════════════════════════════════════════════╣")
     print("║  Dashboard:                                          ║")
     print("║    Open modules/driver_monitoring/dashboard/index.html║")
@@ -55,7 +55,20 @@ def main():
         )
         processes.append(p_obd)
 
-        print("\n[Orchestrator] Both services are running. Press Ctrl+C to terminate all.\n")
+        # 3. Start Road Hazard Detection
+        print("[Orchestrator] Starting Road Hazard Detection Module...")
+
+        road_dir = os.path.join(root_dir, "modules", "road_hazard")
+
+        p_road = subprocess.Popen(
+            [venv_python, "start_service.py"],
+            cwd=road_dir,
+            env=env
+        )
+
+        processes.append(p_road)
+
+        print("\n[Orchestrator] All services are running. Press Ctrl+C to terminate all.\n")
 
         # Keep main thread alive
         while True:
