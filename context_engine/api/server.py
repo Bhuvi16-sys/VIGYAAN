@@ -42,18 +42,18 @@ POLL_INTERVAL_SEC = 2.0   # how often to pull from teammate modules
 
 # Set USE_MOCK = True during development (teammates not running yet).
 # Flip to False once all modules are live and confirmed on their ports.
-USE_MOCK = False
+USE_MOCK = True
 
 MODULE_URLS = {
     # Bhuvi's server (port 5001) handles BOTH fatigue + distraction in one response.
     # We call it once and pass the same JSON to both normalize functions.
-    "driver_monitoring":  "http://localhost:5001/driver/status",   # Bhuvi+Vaibhav -- confirm route
+    "driver_monitoring":  "http://localhost:5001/driver/status",   # Bhuvi+Vaibhav -- confirmed
 
-    # Divyam (port 5002): nested obd/telemetry/health/alerts structure confirmed
-    "obd_module":         "http://localhost:5002/telemetry",   # Divyam -- confirm route
+    # Divyam (port 5002): /telemetry confirmed from his endpoint list
+    "obd_module":         "http://localhost:5002/telemetry",  # Divyam -- confirmed
 
     # Jatin (port 5003): status/hazard_count/hazards[] structure confirmed
-    "road_hazard_module": "http://localhost:5003/detect",   # Jatin  -- confirm route
+    "road_hazard_module": "http://localhost:5003/detect",   # Jatin  -- confirmed
 }
 
 # ─── App setup ───────────────────────────────────────────────────────────────
@@ -116,12 +116,17 @@ def _fetch_live_tick():
 
     # ── Jatin (port 5003): road hazard detection ───────────────────────────
     try:
-        resp = requests.get(MODULE_URLS["road_hazard_module"], timeout=1.5)
+        resp = requests.get(MODULE_URLS["road_hazard_module"], timeout=0.5)
         tick["road_hazard_module"] = resp.json() if resp.ok else None
         if not resp.ok:
             print(f"[WARN] road_hazard_module returned {resp.status_code}")
     except Exception as e:
-        print(f"[WARN] road_hazard_module unreachable ({e})")
+        # Only print once every 30 ticks to avoid log spam when module is down
+        if not hasattr(_fetch_live_tick, '_hazard_warn_count'):
+            _fetch_live_tick._hazard_warn_count = 0
+        _fetch_live_tick._hazard_warn_count += 1
+        if _fetch_live_tick._hazard_warn_count == 1 or _fetch_live_tick._hazard_warn_count % 30 == 0:
+            print(f"[WARN] road_hazard_module unreachable (Jatin's server not running) — will retry silently")
         tick["road_hazard_module"] = None
 
     return tick
@@ -205,7 +210,7 @@ def risk_stream():
     """
     Server-Sent Events stream — dashboard can subscribe to this for live
     updates without polling. Each event is the same JSON as /risk.
-    Usage in JS: const es = new EventSource('http://localhost:5004/risk/stream')
+    Usage in JS: const es = new EventSource('http://localhost:5000/risk/stream')
     """
     def event_generator():
         last_sent = None
@@ -238,7 +243,7 @@ def risk_mock():
     Useful for testing specific combinations without changing mock scenarios.
 
     Example:
-        curl -X POST http://localhost:5004/risk/mock \\
+        curl -X POST http://localhost:5000/risk/mock \\
              -H "Content-Type: application/json" \\
              -d '{"fatigue_module": {"fatigue_score": 90, "face_detected": true, ...}, ...}'
     """
