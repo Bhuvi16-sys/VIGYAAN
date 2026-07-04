@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 # TUNING ZONE                           
-YAW_THRESHOLD    = 28.0  
+YAW_THRESHOLD    = 32.0  
 PITCH_THRESHOLD  = 25.0  
 
 ALERT_SCORE      = 55    #score that triggers red border + alarm

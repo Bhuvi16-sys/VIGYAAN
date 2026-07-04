@@ -21,6 +21,7 @@ def main():
     print("║    1. Driver Monitoring (Port 5001)                  ║")
     print("║    2. OBD-II Telemetry (Port 5002)                   ║")
     print("║    3. Road Hazard Detection (Port 5003)              ║")
+    print("║    4. Context Engine     (Port 5000)  <- Akanksha    ║")
     print("╠══════════════════════════════════════════════════════╣")
     print("║  Dashboard:                                          ║")
     print("║    Open modules/driver_monitoring/dashboard/index.html║")
@@ -70,19 +71,29 @@ def main():
 
         print("\n[Orchestrator] All services are running. Press Ctrl+C to terminate all.\n")
 
+        # 3. Context Engine (Akanksha)
+        print("[Orchestrator] Starting Context Reasoning Engine...")
+        p_engine = subprocess.Popen(
+            [venv_python, "-m", "context_engine.api.server"],
+            cwd=root_dir, env=env
+        )
+        processes.append(("Context Engine", p_engine))
+
+        print("\n[Orchestrator] All 4 services running. Press Ctrl+C to terminate.\n")
+
         # Keep main thread alive
         while True:
             # Check if any process terminated unexpectedly
-            for p in processes:
+            for name, p in processes:
                 if p.poll() is not None:
-                    print(f"\n[Orchestrator] Service {p.args} exited unexpectedly with code {p.returncode}")
+                    print(f"\n[Orchestrator] Service {name} exited unexpectedly with code {p.returncode}")
                     return
             time.sleep(1)
 
     except KeyboardInterrupt:
         print("\n[Orchestrator] Terminating all services...")
     finally:
-        for p in processes:
+        for name, p in processes:
             if p.poll() is None:
                 p.terminate()
                 p.wait()
