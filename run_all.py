@@ -21,6 +21,7 @@ def main():
     print("║  Launching:                                          ║")
     print("║    1. Driver Monitoring (Port 5001)                  ║")
     print("║    2. OBD-II Telemetry (Port 5002)                   ║")
+    print("║    3. Context Engine     (Port 5000)  <- Akanksha    ║")
     print("╠══════════════════════════════════════════════════════╣")
     print("║  Dashboard:                                          ║")
     print("║    Open modules/driver_monitoring/dashboard/index.html║")
