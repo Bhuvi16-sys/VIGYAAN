@@ -26,6 +26,7 @@ import threading
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, Response, request
+from flask_cors import CORS
 
 # Add parent directory to path so this file is runnable both standalone
 # (python api/server.py from context_engine/) and as part of run_all.py
@@ -42,7 +43,7 @@ POLL_INTERVAL_SEC = 2.0   # how often to pull from teammate modules
 
 # Set USE_MOCK = True during development (teammates not running yet).
 # Flip to False once all modules are live and confirmed on their ports.
-USE_MOCK = True
+USE_MOCK = False
 
 MODULE_URLS = {
     # Bhuvi's server (port 5001) handles BOTH fatigue + distraction in one response.
@@ -59,6 +60,7 @@ MODULE_URLS = {
 # ─── App setup ───────────────────────────────────────────────────────────────
 
 app = Flask(__name__)
+CORS(app)
 app.config["JSON_SORT_KEYS"] = False
 
 # Shared state: the latest computed result, updated by the background poller

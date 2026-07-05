@@ -3,7 +3,8 @@ services.py
 
 Road Hazard Detection Service
 """
-
+import cv2
+import os
 import threading
 import time
 from datetime import datetime
@@ -18,7 +19,7 @@ class RoadHazardService:
 
     def __init__(self):
 
-        self.camera = Camera(source=0)
+        # self.camera = Camera(source=0)
 
         self.detector = HazardDetector()
 
@@ -77,7 +78,7 @@ class RoadHazardService:
 
             self.thread.join()
 
-        self.camera.release()
+        # self.camera.release()
 
     # =====================================================
     # Background Detection
@@ -85,18 +86,27 @@ class RoadHazardService:
 
     def _detection_loop(self):
 
+        image_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "data",
+            "test_images",
+            "pothole1.jpg"      # <-- use your image name
+        )
+
+        image = cv2.imread(image_path)
+
+        if image is None:
+            print("[ERROR] Could not load test image.")
+            return
+
         while self.running:
 
-            ret, frame = self.camera.read()
-
-            if not ret:
-                continue
-
-            result = self.process_image(frame)
+            result = self.process_image(image)
 
             with self.lock:
-
                 self.latest_result = result
+
+            time.sleep(0.2)
 
     # =====================================================
     # Used by POST /detect

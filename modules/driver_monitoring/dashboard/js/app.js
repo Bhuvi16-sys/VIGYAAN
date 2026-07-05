@@ -2,6 +2,7 @@
 
 const API_DRIVER = "http://localhost:5001";
 const API_OBD    = "http://localhost:5002";
+const API_CONTEXT = "http://localhost:5000";
 
 let activePhoneSimulation = false;
 let audioContext = null;
@@ -48,6 +49,7 @@ function handleVideoError() {
 function startPolling() {
     setInterval(pollDriverStatus, 150);
     setInterval(pollOBDStatus, 1000);
+    setInterval(pollContextStatus, 1000);
 }
 
 async function pollDriverStatus() {
@@ -72,6 +74,28 @@ async function pollOBDStatus() {
     } catch (err) {
         resetOBDUI();
     }
+}
+
+async function pollContextStatus() {
+
+    try {
+
+        const res = await fetch("http://localhost:5000/risk?debug=true");
+
+        if (!res.ok) return;
+
+        const data = await res.json();
+
+        updateHazardUI(data.normalized.road_hazard_module);
+
+    }
+
+    catch (err) {
+
+        console.error("Context Engine:", err);
+
+    }
+
 }
 
 //UI Update Methods 
@@ -187,31 +211,42 @@ function updateOBDUI(data) {
     document.getElementById("obd-engine-type").textContent = engineType;
     document.getElementById("obd-model-year").textContent = modelYear;
 
-    updateHazardUI(data.scenario);
+    // updateHazardUI(data.scenario);
 }
 
-function updateHazardUI(scenario) {
+function updateHazardUI(roadHazard) {
+
     const box   = document.getElementById("hazard-box");
     const icon  = document.getElementById("hazard-icon");
     const title = document.getElementById("hazard-title");
     const desc  = document.getElementById("hazard-desc");
 
-    if (scenario === "critical") {
-        box.className   = "hazard-indicator warning";
-        icon.textContent  = "⚠";
-        title.textContent = "Wet Road & Potholes Detected";
-        desc.textContent  = "Distance: 15 meters away. Reduce speed!";
-    } else if (scenario === "degraded") {
-        box.className   = "hazard-indicator warning";
-        icon.textContent  = "⚠";
-        title.textContent = "Sharp Curve Ahead";
-        desc.textContent  = "Distance: 45 meters away.";
-    } else {
-        box.className   = "hazard-indicator";
-        icon.textContent  = "✔";
+    if (!roadHazard || !roadHazard.valid) {
+
+        box.className = "hazard-indicator";
+
+        icon.textContent = "✔";
+
         title.textContent = "No Hazards Detected";
-        desc.textContent  = "Road conditions appear optimal.";
+
+        desc.textContent = "Road conditions appear optimal.";
+
+        return;
     }
+
+    const details = roadHazard.details;
+
+    box.className = "hazard-indicator warning";
+
+    icon.textContent = "⚠";
+
+    const count = details.hazard_count || 1;
+
+    title.textContent =
+    `${count} Hazard${count > 1 ? "s" : ""}: ${details.hazard_sub_type || details.hazard_type}`;
+
+    desc.textContent =
+        `Distance: ${details.distance_m.toFixed(1)} m | Severity: ${details.severity}`;
 }
 
 function updateFusedRisk(fatigue, distraction, phoneUse) {

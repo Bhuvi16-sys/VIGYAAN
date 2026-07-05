@@ -236,3 +236,4 @@ class CameraProcessor:
         cv2.rectangle(frame, (0, 0), (w, h), (0, 165, 255), 4)
         cv2.putText(frame, "OUT OF FRAME / NO FACE DETECTED",
                     (w // 2 - 190, h // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 165, 255), 2)
+    

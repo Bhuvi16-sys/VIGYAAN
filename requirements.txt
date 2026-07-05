@@ -4,3 +4,14 @@ flask>=3.0.0
 flask-cors>=4.0.0
 numpy>=1.24.0
 ultralytics>=8.0.0
+
+fastapi==0.115.0
+uvicorn==0.30.6
+pydantic==2.9.2
+
+python-multipart==0.0.9
+PyYAML==6.0.2
+
+supervision==0.24.0
+
+tqdm==4.66.5
